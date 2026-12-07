@@ -22,6 +22,14 @@
       --warn: #B85D3B;
       --placeholder: #B5B0A6;
       --radius: 14px;
+
+      /* 馬卡龍螢光筆色票 */
+      --mac-yellow: #FFF5B8;
+      --mac-mint: #D5F5E3;
+      --mac-peach: #FCE4EC;
+      --mac-sky: #D6EAF8;
+      --mac-lavender: #EDE7F6;
+      --mac-apricot: #FFE8CC;
     }
 
     * {
@@ -212,67 +220,92 @@
       align-items: center;
     }
 
-    /* 螢光筆樣式 */
+    /* 馬卡龍螢光筆畫線樣式 */
     mark.hl-yellow {
-      background: linear-gradient(transparent 35%, #FFF199 35%);
+      background: linear-gradient(transparent 32%, var(--mac-yellow) 32%);
       color: inherit;
       padding: 0 2px;
-      border-radius: 2px;
+      border-radius: 3px;
     }
 
-    mark.hl-green {
-      background: linear-gradient(transparent 35%, #CBEFD4 35%);
+    mark.hl-mint {
+      background: linear-gradient(transparent 32%, var(--mac-mint) 32%);
       color: inherit;
       padding: 0 2px;
-      border-radius: 2px;
+      border-radius: 3px;
     }
 
-    mark.hl-pink {
-      background: linear-gradient(transparent 35%, #FAD4D4 35%);
+    mark.hl-peach {
+      background: linear-gradient(transparent 32%, var(--mac-peach) 32%);
       color: inherit;
       padding: 0 2px;
-      border-radius: 2px;
+      border-radius: 3px;
+    }
+
+    mark.hl-sky {
+      background: linear-gradient(transparent 32%, var(--mac-sky) 32%);
+      color: inherit;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    mark.hl-lavender {
+      background: linear-gradient(transparent 32%, var(--mac-lavender) 32%);
+      color: inherit;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    mark.hl-apricot {
+      background: linear-gradient(transparent 32%, var(--mac-apricot) 32%);
+      color: inherit;
+      padding: 0 2px;
+      border-radius: 3px;
     }
 
     u.hl-line {
       text-decoration: none;
-      border-bottom: 2px solid #B85D3B;
+      border-bottom: 2.5px solid #D97B78;
       padding-bottom: 1px;
     }
 
-    /* 螢光筆工具列 */
+    /* 馬卡龍螢光筆工具列 */
     .highlighter-toolbar {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 6px;
-      padding: 5px 8px;
-      background: rgba(244, 241, 234, 0.85);
-      border-radius: 8px;
+      padding: 6px 8px;
+      background: rgba(244, 241, 234, 0.9);
+      border-radius: 10px;
       border: 1px solid var(--border);
     }
 
     .hl-hint {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--sub);
-      margin-right: auto;
+      width: 100%;
+      margin-bottom: 2px;
     }
 
     .hl-btn {
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.75rem;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.74rem;
       cursor: pointer;
       color: var(--text);
       font-weight: 600;
     }
 
-    .hl-btn.yellow { background: #FFF199; }
-    .hl-btn.green { background: #CBEFD4; }
-    .hl-btn.pink { background: #FAD4D4; }
-    .hl-btn.line { background: #FFFDF9; border-bottom: 2px solid #B85D3B; }
+    .hl-btn.yellow { background: var(--mac-yellow); }
+    .hl-btn.mint { background: var(--mac-mint); }
+    .hl-btn.peach { background: var(--mac-peach); }
+    .hl-btn.sky { background: var(--mac-sky); }
+    .hl-btn.lavender { background: var(--mac-lavender); }
+    .hl-btn.apricot { background: var(--mac-apricot); }
+    .hl-btn.line { background: #FFFDF9; border-bottom: 2.5px solid #D97B78; border-radius: 6px; }
     .hl-btn.clear { background: #FFFDF9; color: var(--sub); font-weight: 400; }
 
     /* 可編輯的橫線螢光筆書寫區 */
@@ -964,16 +997,19 @@
       </div>
 
       <div class="nb-field">
-        <label class="nb-label">金句與重點摘錄（選取文字可畫重點）</label>
+        <label class="nb-label">金句與重點摘錄</label>
         <div class="highlighter-toolbar">
-          <span class="hl-hint">選字畫線：</span>
-          <button type="button" class="hl-btn yellow" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'yellow')">暖黃</button>
-          <button type="button" class="hl-btn green" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'green')">薄荷</button>
-          <button type="button" class="hl-btn pink" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'pink')">珊瑚</button>
-          <button type="button" class="hl-btn line" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'line')">紅線</button>
+          <span class="hl-hint">先選取文字，再點馬卡龍色筆畫重點：</span>
+          <button type="button" class="hl-btn yellow" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'yellow')">奶油黃</button>
+          <button type="button" class="hl-btn mint" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'mint')">薄荷綠</button>
+          <button type="button" class="hl-btn peach" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'peach')">蜜桃粉</button>
+          <button type="button" class="hl-btn sky" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'sky')">天空藍</button>
+          <button type="button" class="hl-btn lavender" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'lavender')">薰衣草</button>
+          <button type="button" class="hl-btn apricot" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'apricot')">杏桃橘</button>
+          <button type="button" class="hl-btn line" onmousedown="event.preventDefault()" onclick="applyHighlight('fQuotes', 'line')">莓果線</button>
           <button type="button" class="hl-btn clear" onmousedown="event.preventDefault()" onclick="clearHighlights('fQuotes')">清除畫線</button>
         </div>
-        <div id="fQuotes" class="nb-rich-editor" contenteditable="true" data-placeholder="在橫線上摘錄觸動你的句子，選取關鍵句即可用螢光筆畫重點..." oninput="scheduleDraft()"></div>
+        <div id="fQuotes" class="nb-rich-editor" contenteditable="true" data-placeholder="在橫線上摘錄觸動你的句子，選取關鍵句即可用馬卡龍色筆畫重點..." oninput="scheduleDraft()"></div>
       </div>
 
       <div class="nb-field">
@@ -984,13 +1020,16 @@
       </div>
 
       <div class="nb-field">
-        <label class="nb-label">個人反思（選取文字可畫重點）</label>
+        <label class="nb-label">個人反思</label>
         <div class="highlighter-toolbar">
-          <span class="hl-hint">選字畫線：</span>
-          <button type="button" class="hl-btn yellow" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'yellow')">暖黃</button>
-          <button type="button" class="hl-btn green" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'green')">薄荷</button>
-          <button type="button" class="hl-btn pink" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'pink')">珊瑚</button>
-          <button type="button" class="hl-btn line" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'line')">紅線</button>
+          <span class="hl-hint">先選取文字，再點馬卡龍色筆畫重點：</span>
+          <button type="button" class="hl-btn yellow" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'yellow')">奶油黃</button>
+          <button type="button" class="hl-btn mint" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'mint')">薄荷綠</button>
+          <button type="button" class="hl-btn peach" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'peach')">蜜桃粉</button>
+          <button type="button" class="hl-btn sky" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'sky')">天空藍</button>
+          <button type="button" class="hl-btn lavender" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'lavender')">薰衣草</button>
+          <button type="button" class="hl-btn apricot" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'apricot')">杏桃橘</button>
+          <button type="button" class="hl-btn line" onmousedown="event.preventDefault()" onclick="applyHighlight('fReflection', 'line')">莓果線</button>
           <button type="button" class="hl-btn clear" onmousedown="event.preventDefault()" onclick="clearHighlights('fReflection')">清除畫線</button>
         </div>
         <div id="fReflection" class="nb-rich-editor" contenteditable="true" data-placeholder="連結了你現階段的哪個生活場景或困惑？" oninput="scheduleDraft()"></div>
@@ -1055,6 +1094,15 @@
   const STORAGE_KEY = 'read_action_books_v1';
   const DRAFT_KEY = 'read_action_draft_v1';
   const READING_LOG_KEY = 'read_action_reading_dates_v1';
+
+  const ALLOWED_HIGHLIGHTS = [
+    'hl-yellow',
+    'hl-mint',
+    'hl-peach',
+    'hl-sky',
+    'hl-lavender',
+    'hl-apricot'
+  ];
 
   const ENCOURAGE_QUOTES = [
     '每天翻開書頁十分鐘，都在為未來的自己累積底氣。',
@@ -1252,7 +1300,7 @@
       if (tag === 'br') return '<br>';
       if (tag === 'div' || tag === 'p') return (inner ? '<br>' + inner : '');
       if (tag === 'mark') {
-        const cls = ['hl-yellow', 'hl-green', 'hl-pink'].includes(node.className) ? node.className : 'hl-yellow';
+        const cls = ALLOWED_HIGHLIGHTS.includes(node.className) ? node.className : 'hl-yellow';
         return `<mark class="${cls}">${inner}</mark>`;
       }
       if (tag === 'u') {
@@ -1299,7 +1347,7 @@
       range.insertNode(wrapper);
       sel.removeAllRanges();
       scheduleDraft();
-      showToast('已畫上重點！');
+      showToast('已畫上馬卡龍重點！');
     } catch (e) {
       showToast('請選取同一段落內的文字畫線');
     }
@@ -1932,7 +1980,6 @@
     showToast('已刪除該頁筆記');
   }
 
-  // ===== 分享讀書心得功能（生成文青筆記本圖卡 + 原生分享） =====
   function buildSharePlainText(book) {
     const lines = [`📖 《${book.title}》${book.author ? ' — ' + book.author : ''}`];
     if (book.summary) lines.push(`\n💡 核心總結：\n${book.summary}`);
@@ -1979,7 +2026,6 @@
     const padX = 72;
     const contentWidth = width - padX * 2 - 20;
 
-    // 準備各區塊文字
     const tempCanvas = document.createElement('canvas');
     const tctx = tempCanvas.getContext('2d');
 
@@ -1989,7 +2035,6 @@
     tctx.font = '28px "Noto Sans TC", sans-serif';
     const summaryLines = book.summary ? wrapCanvasText(tctx, book.summary, contentWidth - 36) : [];
 
-    // 優先抓畫線重點，否則用金句或反思
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = (book.quotesHtml || '') + '\n' + (book.reflectionHtml || '');
     const marks = Array.from(tempDiv.querySelectorAll('mark, u')).map(m => m.textContent.trim()).filter(Boolean);
@@ -2008,14 +2053,13 @@
 
     const actionLines = (book.actions || []).slice(0, 3).map(a => `${a.done ? '☑' : '☐'} ${a.text}`);
 
-    // 動態計算畫布高度
-    let totalHeight = 160; // 頂部留白與日期
+    let totalHeight = 160;
     totalHeight += titleLines.length * 54 + (book.author ? 42 : 16);
     if (summaryLines.length > 0) totalHeight += summaryLines.length * 40 + 68;
     if (quoteLines.length > 0) totalHeight += quoteLines.length * 38 + 64;
     if (reflLines.length > 0) totalHeight += reflLines.length * 38 + 64;
     if (actionLines.length > 0) totalHeight += actionLines.length * 38 + 70;
-    totalHeight += 110; // 底部簽名欄
+    totalHeight += 110;
     totalHeight = Math.max(totalHeight, 620);
 
     const canvas = document.createElement('canvas');
@@ -2023,11 +2067,9 @@
     canvas.height = totalHeight;
     const ctx = canvas.getContext('2d');
 
-    // 1. 暖米色紙張背景
     ctx.fillStyle = '#FFFDF9';
     ctx.fillRect(0, 0, width, totalHeight);
 
-    // 2. 橫線紋理
     ctx.strokeStyle = '#EFECE4';
     ctx.lineWidth = 1.5;
     for (let y = 72; y < totalHeight - 50; y += 44) {
@@ -2037,7 +2079,6 @@
       ctx.stroke();
     }
 
-    // 3. 左側筆記本裝訂紅線
     ctx.strokeStyle = '#E6B8B0';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -2045,7 +2086,6 @@
     ctx.lineTo(56, totalHeight - 36);
     ctx.stroke();
 
-    // 4. 外框線
     ctx.strokeStyle = '#E2DDD3';
     ctx.lineWidth = 3;
     ctx.strokeRect(20, 20, width - 40, totalHeight - 40);
@@ -2053,13 +2093,11 @@
     let curY = 78;
     const textX = 84;
 
-    // 頂部標籤與日期
     ctx.fillStyle = '#7C7870';
     ctx.font = '600 22px "Noto Sans TC", sans-serif';
     ctx.fillText(`讀行筆記 · ${book.updatedAt || getTodayStr()}`, textX, curY);
     curY += 54;
 
-    // 書名
     ctx.fillStyle = '#2E2D2A';
     ctx.font = 'bold 42px "Noto Sans TC", sans-serif';
     titleLines.forEach(line => {
@@ -2076,7 +2114,6 @@
       curY += 12;
     }
 
-    // 核心總結區塊
     if (summaryLines.length > 0) {
       const boxH = summaryLines.length * 40 + 34;
       ctx.fillStyle = '#EBF0EC';
@@ -2093,7 +2130,6 @@
       curY += boxH + 34;
     }
 
-    // 金句／畫線重點
     if (quoteLines.length > 0) {
       ctx.fillStyle = '#3D5A45';
       ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
@@ -2109,7 +2145,6 @@
       curY += 24;
     }
 
-    // 個人反思
     if (reflLines.length > 0) {
       ctx.fillStyle = '#3D5A45';
       ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
@@ -2125,7 +2160,6 @@
       curY += 24;
     }
 
-    // 讀後實踐行動
     if (actionLines.length > 0) {
       ctx.fillStyle = '#3D5A45';
       ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
@@ -2141,7 +2175,6 @@
       });
     }
 
-    // 底部簽名欄
     ctx.fillStyle = '#7C7870';
     ctx.font = '22px "Noto Sans TC", sans-serif';
     ctx.fillText('把閱讀化為行動 · 讀行筆記', textX, totalHeight - 48);
@@ -2182,7 +2215,6 @@
       if (e && e.name === 'AbortError') return;
     }
 
-    // 若桌面瀏覽器不支援檔案原生分享，改為自動下載並提示
     downloadShareCard();
   }
 
