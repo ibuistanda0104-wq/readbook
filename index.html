@@ -5,19 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#F7F6F2" />
+  <meta name="theme-color" content="#F4F1EA" />
   <title>讀行筆記｜閱讀與實踐追蹤</title>
   <style>
     :root {
-      --bg: #F7F6F2;
-      --card: #FFFFFF;
-      --text: #2C2C2A;
-      --sub: #7A7872;
-      --border: #E5E2DC;
+      --bg: #F4F1EA;
+      --paper: #FFFDF9;
+      --ruled-line: #EFECE4;
+      --margin-line: #E6B8B0;
+      --text: #2E2D2A;
+      --sub: #7C7870;
+      --border: #E2DDD3;
       --accent: #3D5A45;
       --accent-light: #EBF0EC;
       --warn: #B85D3B;
-      --placeholder: #B0ADA6;
+      --placeholder: #B5B0A6;
       --radius: 14px;
     }
 
@@ -32,7 +34,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.6;
       padding-bottom: 90px;
     }
 
@@ -41,9 +43,9 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(247, 246, 242, 0.92);
+      background: rgba(244, 241, 234, 0.94);
       backdrop-filter: blur(8px);
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -64,7 +66,7 @@
     }
 
     .icon-btn {
-      background: var(--card);
+      background: var(--paper);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
@@ -85,7 +87,7 @@
 
     /* 卡片區塊 */
     .card {
-      background: var(--card);
+      background: var(--paper);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
@@ -105,7 +107,7 @@
 
     /* 每日靈感回顧 */
     .review-box {
-      background: linear-gradient(135deg, #F2F5F2 0%, #FFFFFF 100%);
+      background: linear-gradient(135deg, #F2F5F2 0%, #FFFDF9 100%);
       border-left: 4px solid var(--accent);
     }
 
@@ -192,14 +194,13 @@
       padding: 10px 14px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: var(--card);
+      background: var(--paper);
       font-size: 0.92rem;
       color: var(--text);
       margin-bottom: 10px;
       outline: none;
     }
 
-    .search-bar::placeholder,
     input::placeholder,
     textarea::placeholder {
       color: var(--placeholder);
@@ -217,7 +218,7 @@
       padding: 4px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--paper);
       font-size: 0.8rem;
       color: var(--sub);
       white-space: nowrap;
@@ -289,32 +290,52 @@
       padding: 14px 22px;
       font-size: 0.95rem;
       font-weight: 600;
-      box-shadow: 0 6px 16px rgba(61, 90, 69, 0.3);
+      box-shadow: 0 6px 16px rgba(61, 90, 69, 0.28);
       cursor: pointer;
       z-index: 30;
     }
 
-    /* 全螢幕彈窗 (新增/編輯 & 詳情檢視) */
-    .modal {
+    /* 分頁切換：列表頁 / 筆記本編輯頁 / 詳情書頁 */
+    .view {
       display: none;
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      z-index: 50;
-      overflow-y: auto;
-      padding: 16px 16px 80px 16px;
     }
 
-    .modal.open {
+    .view.active {
       display: block;
     }
 
-    .modal-inner {
-      max-width: 640px;
-      margin: 0 auto;
+    /* 筆記本紙頁樣式 */
+    .notebook-sheet {
+      position: relative;
+      background-color: var(--paper);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        var(--ruled-line) 31px,
+        var(--ruled-line) 32px
+      );
+      border: 1px solid var(--border);
+      border-radius: 6px 14px 14px 6px;
+      padding: 20px 18px 24px 36px;
+      box-shadow:
+        -4px 0 0 #E5DFD3,
+        0 6px 20px rgba(46, 45, 42, 0.06);
     }
 
-    .modal-top {
+    /* 筆記本左側裝訂邊線 */
+    .notebook-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 24px;
+      width: 1px;
+      background-color: var(--margin-line);
+      pointer-events: none;
+    }
+
+    .notebook-topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -323,35 +344,63 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.84rem;
+    .notebook-date {
+      font-size: 0.8rem;
+      color: var(--sub);
+      margin-bottom: 12px;
       font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--text);
     }
 
-    .form-input,
-    .form-textarea,
-    .form-select {
+    .nb-field {
+      margin-bottom: 18px;
+    }
+
+    .nb-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .nb-input {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--card);
-      font-size: 0.94rem;
+      border: none;
+      border-bottom: 1.5px dashed var(--border);
+      background: transparent;
+      font-size: 0.96rem;
       color: var(--text);
-      font-family: inherit;
+      padding: 4px 2px;
+      line-height: 32px;
+      height: 34px;
       outline: none;
+      font-family: inherit;
     }
 
-    .form-textarea {
-      min-height: 82px;
+    .nb-input.title-input {
+      font-size: 1.18rem;
+      font-weight: 700;
+      height: 38px;
+      line-height: 36px;
+    }
+
+    .nb-textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 32px;
+      min-height: 96px;
+      padding: 0 2px;
       resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .nb-input:focus,
+    .nb-textarea:focus {
+      border-bottom-color: var(--accent);
     }
 
     .action-builder-row {
@@ -359,37 +408,63 @@
       gap: 6px;
       margin-bottom: 8px;
       align-items: center;
+      background: rgba(255, 253, 249, 0.85);
+      padding: 4px 0;
     }
 
     .action-builder-row select {
-      width: 105px;
+      width: 102px;
       flex-shrink: 0;
-      padding: 9px 6px;
-      border-radius: 10px;
+      padding: 7px 6px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--paper);
       font-size: 0.82rem;
+      color: var(--text);
     }
 
-    .btn-primary {
+    .action-builder-row input {
+      flex: 1;
+      border: none;
+      border-bottom: 1px dashed var(--border);
+      background: transparent;
+      padding: 5px 4px;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .btn-complete {
       background: var(--accent);
       color: #FFF;
       border: none;
       border-radius: 10px;
-      padding: 11px 18px;
-      font-size: 0.95rem;
+      padding: 7px 14px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .btn-complete-full {
+      background: var(--accent);
+      color: #FFF;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
       width: 100%;
+      margin-top: 8px;
     }
 
     .btn-secondary {
-      background: var(--card);
+      background: var(--paper);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      padding: 7px 12px;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
@@ -398,29 +473,26 @@
       color: var(--warn);
       border: 1px solid #F2D2C7;
       border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      padding: 7px 12px;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
     .detail-block {
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .detail-label {
-      font-size: 0.78rem;
-      color: var(--sub);
-      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 700;
       margin-bottom: 4px;
     }
 
     .detail-text {
       font-size: 0.95rem;
       white-space: pre-wrap;
-      background: var(--card);
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      line-height: 32px;
     }
 
     .draft-hint {
@@ -440,7 +512,7 @@
       bottom: 85px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(44, 44, 42, 0.92);
+      background: rgba(46, 45, 42, 0.92);
       color: #FFF;
       padding: 8px 16px;
       border-radius: 999px;
@@ -459,8 +531,8 @@
 <body>
 
 <header>
-  <h1>讀行筆記</h1>
-  <div class="header-actions">
+  <h1 id="headerTitle" onclick="switchView('listView')" style="cursor:pointer;">讀行筆記</h1>
+  <div class="header-actions" id="listHeaderActions">
     <button class="icon-btn" onclick="exportJSON()">匯出備份</button>
     <button class="icon-btn" onclick="document.getElementById('importFile').click()">匯入</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
@@ -468,106 +540,105 @@
 </header>
 
 <div class="container">
-  <!-- 模組 3：每日靈感隨機回顧 -->
-  <div class="card review-box" id="reviewCard">
-    <div class="section-title">
-      <span>今日靈感回顧</span>
-      <button class="icon-btn" style="padding:2px 8px;font-size:0.75rem;" onclick="renderRandomReview()">換一則</button>
+
+  <!-- 首頁：回顧、待辦與已寫好的書頁列表 -->
+  <div id="listView" class="view active">
+    <div class="card review-box" id="reviewCard">
+      <div class="section-title">
+        <span>今日靈感回顧</span>
+        <button class="icon-btn" style="padding:2px 8px;font-size:0.75rem;" onclick="renderRandomReview()">換一則</button>
+      </div>
+      <div id="reviewContent"></div>
     </div>
-    <div id="reviewContent"></div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>待實踐行動清單</span>
+        <span id="pendingCount" style="font-size:0.78rem;color:var(--sub);"></span>
+      </div>
+      <div id="globalActionsList"></div>
+    </div>
+
+    <input type="text" id="searchInput" class="search-bar" placeholder="搜尋書名、金句、心得或實踐行動..." oninput="renderBooks()" />
+    <div class="tag-row" id="tagFilterRow"></div>
+
+    <div id="booksList"></div>
   </div>
 
-  <!-- 模組 2：全局未完成實踐行動 -->
-  <div class="card">
-    <div class="section-title">
-      <span>待實踐行動清單</span>
-      <span id="pendingCount" style="font-size:0.78rem;color:var(--sub);"></span>
-    </div>
-    <div id="globalActionsList"></div>
-  </div>
-
-  <!-- 模組 3：關鍵字搜尋與標籤篩選 -->
-  <input type="text" id="searchInput" class="search-bar" placeholder="搜尋書名、金句、心得或實踐行動..." oninput="renderBooks()" />
-  <div class="tag-row" id="tagFilterRow"></div>
-
-  <!-- 模組 1：書籍心得列表 -->
-  <div id="booksList"></div>
-</div>
-
-<button class="fab" onclick="openEditor()">+ 新增讀書實踐</button>
-
-<!-- 新增 / 編輯書籍心得視窗 -->
-<div class="modal" id="editorModal">
-  <div class="modal-inner">
-    <div class="modal-top">
-      <button class="btn-secondary" onclick="closeEditor()">取消</button>
+  <!-- 筆記本書寫頁：打開直接書寫，按「完成」新增一頁 -->
+  <div id="editorView" class="view">
+    <div class="notebook-topbar">
+      <button class="btn-secondary" onclick="cancelEditor()">← 返回</button>
       <span id="draftStatus" class="draft-hint"></span>
-      <button class="btn-secondary" style="background:var(--accent);color:#fff;border:none;" onclick="saveBook()">儲存筆記</button>
+      <button class="btn-complete" onclick="saveBook()">完成</button>
     </div>
 
-    <input type="hidden" id="editBookId" />
+    <div class="notebook-sheet">
+      <div class="notebook-date" id="pageDateLabel"></div>
+      <input type="hidden" id="editBookId" />
 
-    <div class="form-group">
-      <label class="form-label">書名 *</label>
-      <input type="text" id="fTitle" class="form-input" placeholder="輸入書籍名稱" oninput="scheduleDraft()" />
-    </div>
-
-    <div class="form-group" style="display:flex;gap:10px;">
-      <div style="flex:1;">
-        <label class="form-label">作者</label>
-        <input type="text" id="fAuthor" class="form-input" placeholder="輸入作者姓名" oninput="scheduleDraft()" />
+      <div class="nb-field">
+        <label class="nb-label">書名</label>
+        <input type="text" id="fTitle" class="nb-input title-input" placeholder="寫下這本書的書名..." oninput="scheduleDraft()" />
       </div>
-      <div style="flex:1;">
-        <label class="form-label">分類標籤（空白或逗號分隔）</label>
-        <input type="text" id="fTags" class="form-input" placeholder="例如：習慣 心理學 溝通" oninput="scheduleDraft()" />
+
+      <div class="nb-field" style="display:flex;gap:12px;">
+        <div style="flex:1;">
+          <label class="nb-label">作者</label>
+          <input type="text" id="fAuthor" class="nb-input" placeholder="作者姓名" oninput="scheduleDraft()" />
+        </div>
+        <div style="flex:1;">
+          <label class="nb-label">標籤</label>
+          <input type="text" id="fTags" class="nb-input" placeholder="例如：習慣 心理學" oninput="scheduleDraft()" />
+        </div>
       </div>
-    </div>
 
-    <div class="form-group">
-      <label class="form-label">一句話核心總結</label>
-      <input type="text" id="fSummary" class="form-input" placeholder="用一句話濃縮這本書帶給你的核心觀點" oninput="scheduleDraft()" />
-    </div>
+      <div class="nb-field">
+        <label class="nb-label">一句話核心總結</label>
+        <input type="text" id="fSummary" class="nb-input" placeholder="這本書最核心的觀點是什麼？" oninput="scheduleDraft()" />
+      </div>
 
-    <div class="form-group">
-      <label class="form-label">金句與重點摘錄</label>
-      <textarea id="fQuotes" class="form-textarea" placeholder="記下書中最打動你的段落或核心概念" oninput="scheduleDraft()"></textarea>
-    </div>
+      <div class="nb-field">
+        <label class="nb-label">金句與重點摘錄</label>
+        <textarea id="fQuotes" class="nb-textarea" placeholder="在橫線上摘錄觸動你的句子或重點..." oninput="scheduleDraft()"></textarea>
+      </div>
 
-    <div class="form-group">
-      <label class="form-label">個人反思（為什麼對我有感？）</label>
-      <textarea id="fReflection" class="form-textarea" placeholder="這本書連結了你現階段的哪個生活場景或困惑？" oninput="scheduleDraft()"></textarea>
-    </div>
+      <div class="nb-field">
+        <label class="nb-label">個人反思（為什麼對我有感？）</label>
+        <textarea id="fReflection" class="nb-textarea" placeholder="連結了你現階段的哪個生活場景或困惑？" oninput="scheduleDraft()"></textarea>
+      </div>
 
-    <div class="form-group">
-      <label class="form-label">讀後微行動（設定 1～3 個具體實踐）</label>
-      <div id="actionBuilders"></div>
-      <button type="button" class="btn-secondary" style="width:100%;margin-top:4px;" onclick="addActionRow()">+ 增加一項微行動</button>
-    </div>
+      <div class="nb-field">
+        <label class="nb-label">讀後微行動</label>
+        <div id="actionBuilders"></div>
+        <button type="button" class="btn-secondary" style="margin-top:4px;" onclick="addActionRow()">+ 增加一項微行動</button>
+      </div>
 
-    <div class="form-group">
-      <label class="form-label">實踐後記（執行後的驗證與調整）</label>
-      <textarea id="fReviewNote" class="form-textarea" placeholder="執行一段時間後，回來記錄實際效果與調整心得" oninput="scheduleDraft()"></textarea>
-    </div>
+      <div class="nb-field">
+        <label class="nb-label">實踐後記（執行後的驗證與調整）</label>
+        <textarea id="fReviewNote" class="nb-textarea" style="min-height:64px;" placeholder="執行一段時間後，回來寫下實際效果..." oninput="scheduleDraft()"></textarea>
+      </div>
 
-    <button class="btn-primary" onclick="saveBook()">儲存並完成</button>
+      <button type="button" class="btn-complete-full" onclick="saveBook()">完成並存入筆記本</button>
+    </div>
   </div>
-</div>
 
-<!-- 單本書詳情檢視視窗 -->
-<div class="modal" id="detailModal">
-  <div class="modal-inner">
-    <div class="modal-top">
-      <button class="btn-secondary" onclick="closeDetail()">← 返回列表</button>
+  <!-- 單頁詳情檢視（筆記本紙頁檢視） -->
+  <div id="detailView" class="view">
+    <div class="notebook-topbar">
+      <button class="btn-secondary" onclick="switchView('listView')">← 書頁列表</button>
       <div style="display:flex;gap:6px;">
-        <button class="btn-secondary" onclick="copyBookSummary()">一鍵複製摘要</button>
-        <button class="btn-secondary" onclick="editCurrentBook()">編輯</button>
+        <button class="btn-secondary" onclick="copyBookSummary()">複製摘要</button>
+        <button class="btn-secondary" onclick="editCurrentBook()">修改</button>
         <button class="btn-danger" onclick="deleteCurrentBook()">刪除</button>
       </div>
     </div>
-    <div id="detailContent"></div>
+    <div class="notebook-sheet" id="detailContent"></div>
   </div>
+
 </div>
 
+<button class="fab" id="fabBtn" onclick="openEditor()">+ 寫新的一頁</button>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -579,14 +650,13 @@
   let currentDetailId = null;
   let draftTimer = null;
 
-  // 初始化載入
   function init() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       books = raw ? JSON.parse(raw) : [];
     } catch (e) {
       books = [];
-      showToast('讀取本地資料異常，請檢查瀏覽器設定');
+      showToast('讀取本地資料異常');
     }
     renderAll();
   }
@@ -595,7 +665,24 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
     } catch (e) {
-      showToast('儲存失敗：瀏覽器空間不足或處於無痕模式');
+      showToast('儲存失敗：請確認瀏覽器儲存空間');
+    }
+  }
+
+  function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+
+    const fab = document.getElementById('fabBtn');
+    const listActions = document.getElementById('listHeaderActions');
+    if (viewId === 'listView') {
+      fab.style.display = 'block';
+      listActions.style.display = 'flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      fab.style.display = 'none';
+      listActions.style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
@@ -606,13 +693,17 @@
     renderBooks();
   }
 
-  // 模組 3：每日隨機回顧
+  // 隨機回顧
   function renderRandomReview() {
     const box = document.getElementById('reviewContent');
-    const candidates = books.filter(b => (b.quotes && b.quotes.trim()) || (b.summary && b.summary.trim()) || (b.reflection && b.reflection.trim()));
+    const candidates = books.filter(b =>
+      (b.quotes && b.quotes.trim()) ||
+      (b.summary && b.summary.trim()) ||
+      (b.reflection && b.reflection.trim())
+    );
 
     if (candidates.length === 0) {
-      box.innerHTML = `<div style="font-size:0.86rem;color:var(--sub);">新增第一本讀書心得後，這裡每天會隨機為你抽取一句金句或反思喚醒記憶。</div>`;
+      box.innerHTML = `<div style="font-size:0.86rem;color:var(--sub);">寫完第一頁讀書實踐後，這裡會隨機抽取一句金句或反思喚醒記憶。</div>`;
       return;
     }
 
@@ -623,12 +714,12 @@
       <div class="review-quote">「${escapeHtml(text)}」</div>
       <div class="review-meta">
         <span>—— 《${escapeHtml(pick.title)}》</span>
-        <span style="color:var(--accent);cursor:pointer;font-weight:600;" onclick="openDetail('${pick.id}')">查看筆記 →</span>
+        <span style="color:var(--accent);cursor:pointer;font-weight:600;" onclick="openDetail('${pick.id}')">翻開這頁 →</span>
       </div>
     `;
   }
 
-  // 模組 2：全局待實踐行動清單
+  // 全局待辦行動
   function renderGlobalActions() {
     const container = document.getElementById('globalActionsList');
     const countEl = document.getElementById('pendingCount');
@@ -636,9 +727,7 @@
 
     books.forEach(book => {
       (book.actions || []).forEach((act, idx) => {
-        if (!act.done) {
-          pendingItems.push({ book, act, idx });
-        }
+        if (!act.done) pendingItems.push({ book, act, idx });
       });
     });
 
@@ -667,7 +756,6 @@
     }).join('');
   }
 
-  // 切換行動狀態 / 習慣打卡
   function toggleAction(bookId, actionIdx) {
     const book = books.find(b => b.id === bookId);
     if (!book || !book.actions[actionIdx]) return;
@@ -690,12 +778,9 @@
 
     persist();
     renderAll();
-    if (currentDetailId === bookId) {
-      renderDetailContent(book);
-    }
+    if (currentDetailId === bookId) renderDetailContent(book);
   }
 
-  // 重置習慣今日狀態（在詳情頁可手動再次打卡）
   function checkHabitAgain(bookId, actionIdx) {
     const book = books.find(b => b.id === bookId);
     if (!book) return;
@@ -709,13 +794,11 @@
     showToast(`打卡 +1！累計 ${act.streak} 次`);
   }
 
-  // 標籤列渲染
   function renderTags() {
     const tagSet = new Set(['全部']);
     books.forEach(b => (b.tags || []).forEach(t => tagSet.add(t)));
 
-    const row = document.getElementById('tagFilterRow');
-    row.innerHTML = Array.from(tagSet).map(tag => `
+    document.getElementById('tagFilterRow').innerHTML = Array.from(tagSet).map(tag => `
       <div class="tag-chip ${selectedTag === tag ? 'active' : ''}" onclick="selectTag('${escapeHtml(tag)}')">
         ${tag === '全部' ? '全部' : '#' + escapeHtml(tag)}
       </div>
@@ -728,7 +811,6 @@
     renderBooks();
   }
 
-  // 模組 1：渲染書籍卡片列表
   function renderBooks() {
     const list = document.getElementById('booksList');
     const kw = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -737,23 +819,15 @@
       const matchTag = selectedTag === '全部' || (b.tags || []).includes(selectedTag);
       if (!matchTag) return false;
       if (!kw) return true;
-
       const haystack = [
-        b.title,
-        b.author,
-        b.summary,
-        b.quotes,
-        b.reflection,
-        b.reviewNote,
-        ...(b.tags || []),
-        ...(b.actions || []).map(a => a.text)
+        b.title, b.author, b.summary, b.quotes, b.reflection, b.reviewNote,
+        ...(b.tags || []), ...(b.actions || []).map(a => a.text)
       ].join(' ').toLowerCase();
-
       return haystack.includes(kw);
     });
 
     if (filtered.length === 0) {
-      list.innerHTML = `<div class="empty-state">目前沒有符合的讀書筆記。<br>點擊右下角「+ 新增讀書實踐」開始記錄第一本書吧！</div>`;
+      list.innerHTML = `<div class="empty-state">目前還沒有寫好的書頁。<br>點右下角「+ 寫新的一頁」，直接在筆記本上開始書寫吧！</div>`;
       return;
     }
 
@@ -781,13 +855,17 @@
     }).join('');
   }
 
-  // 開啟新增/編輯器
+  // 打開筆記本書寫頁
   function openEditor(bookToEdit = null) {
-    document.getElementById('editorModal').classList.add('open');
+    switchView('editorView');
     const builder = document.getElementById('actionBuilders');
     builder.innerHTML = '';
 
+    const now = new Date();
+    const dateDisplay = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+
     if (bookToEdit) {
+      document.getElementById('pageDateLabel').textContent = `修改書頁 · ${bookToEdit.updatedAt || dateDisplay}`;
       document.getElementById('editBookId').value = bookToEdit.id;
       document.getElementById('fTitle').value = bookToEdit.title || '';
       document.getElementById('fAuthor').value = bookToEdit.author || '';
@@ -796,7 +874,7 @@
       document.getElementById('fQuotes').value = bookToEdit.quotes || '';
       document.getElementById('fReflection').value = bookToEdit.reflection || '';
       document.getElementById('fReviewNote').value = bookToEdit.reviewNote || '';
-      document.getElementById('draftStatus').textContent = '編輯模式';
+      document.getElementById('draftStatus').textContent = '修改中';
 
       if (bookToEdit.actions && bookToEdit.actions.length > 0) {
         bookToEdit.actions.forEach(a => addActionRow(a.text, a.type, a.done, a.streak));
@@ -804,8 +882,9 @@
         addActionRow();
       }
     } else {
+      document.getElementById('pageDateLabel').textContent = `新的一頁 · ${dateDisplay}`;
       document.getElementById('editBookId').value = '';
-      // 檢查是否有未儲存的草稿
+
       const draftRaw = localStorage.getItem(DRAFT_KEY);
       if (draftRaw) {
         try {
@@ -818,10 +897,11 @@
           document.getElementById('fReflection').value = d.reflection || '';
           document.getElementById('fReviewNote').value = d.reviewNote || '';
           (d.actions && d.actions.length ? d.actions : [{ text: '', type: 'todo' }]).forEach(a => addActionRow(a.text, a.type));
-          document.getElementById('draftStatus').textContent = '已恢復上次未儲存草稿';
+          document.getElementById('draftStatus').textContent = '已恢復上次草稿';
           return;
         } catch (e) {}
       }
+
       clearEditorFields();
       addActionRow();
       document.getElementById('draftStatus').textContent = '';
@@ -832,6 +912,15 @@
     ['fTitle', 'fAuthor', 'fTags', 'fSummary', 'fQuotes', 'fReflection', 'fReviewNote'].forEach(id => {
       document.getElementById(id).value = '';
     });
+  }
+
+  function cancelEditor() {
+    const editId = document.getElementById('editBookId').value;
+    if (editId && currentDetailId === editId) {
+      switchView('detailView');
+    } else {
+      switchView('listView');
+    }
   }
 
   function addActionRow(text = '', type = 'todo', done = false, streak = 0) {
@@ -846,17 +935,16 @@
         <option value="todo" ${type === 'todo' ? 'selected' : ''}>單次任務</option>
         <option value="habit" ${type === 'habit' ? 'selected' : ''}>習慣養成</option>
       </select>
-      <input type="text" class="form-input" placeholder="寫下具體可執行的微行動" value="${escapeHtml(text)}" oninput="scheduleDraft()" />
+      <input type="text" placeholder="寫下具體可執行的微行動..." value="${escapeHtml(text)}" oninput="scheduleDraft()" />
       <button type="button" class="icon-btn" onclick="this.parentElement.remove();scheduleDraft();">✕</button>
     `;
     builder.appendChild(row);
   }
 
-  // 2 秒自動草稿暫存
   function scheduleDraft() {
-    if (document.getElementById('editBookId').value) return; // 編輯舊筆記不覆蓋新草稿
+    if (document.getElementById('editBookId').value) return;
     clearTimeout(draftTimer);
-    document.getElementById('draftStatus').textContent = '輸入中...';
+    document.getElementById('draftStatus').textContent = '書寫中...';
     draftTimer = setTimeout(() => {
       const actionRows = Array.from(document.querySelectorAll('#actionBuilders .action-builder-row'));
       const draft = {
@@ -873,18 +961,14 @@
         }))
       };
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-      document.getElementById('draftStatus').textContent = '已自動暫存草稿';
+      document.getElementById('draftStatus').textContent = '草稿已暫存';
     }, 2000);
-  }
-
-  function closeEditor() {
-    document.getElementById('editorModal').classList.remove('open');
   }
 
   function saveBook() {
     const title = document.getElementById('fTitle').value.trim();
     if (!title) {
-      showToast('請至少輸入書名');
+      showToast('請先寫下書名再按完成');
       document.getElementById('fTitle').focus();
       return;
     }
@@ -921,7 +1005,10 @@
           updatedAt: todayStr
         };
       }
-      showToast('已更新讀書筆記');
+      persist();
+      renderAll();
+      showToast('已更新這頁筆記');
+      openDetail(editId);
     } else {
       const newBook = {
         id: 'book_' + Date.now(),
@@ -937,24 +1024,19 @@
       };
       books.unshift(newBook);
       localStorage.removeItem(DRAFT_KEY);
-      showToast('已儲存新的讀書實踐筆記');
-    }
-
-    persist();
-    closeEditor();
-    renderAll();
-    if (editId && currentDetailId === editId) {
-      renderDetailContent(books.find(b => b.id === editId));
+      persist();
+      renderAll();
+      showToast('已新增一頁讀書實踐筆記');
+      switchView('listView');
     }
   }
 
-  // 詳情頁檢視
   function openDetail(bookId) {
     const book = books.find(b => b.id === bookId);
     if (!book) return;
     currentDetailId = bookId;
     renderDetailContent(book);
-    document.getElementById('detailModal').classList.add('open');
+    switchView('detailView');
   }
 
   function renderDetailContent(book) {
@@ -978,10 +1060,11 @@
         }).join('');
 
     document.getElementById('detailContent').innerHTML = `
-      <div style="margin-bottom:14px;">
-        <h2 style="margin:0 0 4px 0;font-size:1.3rem;">${escapeHtml(book.title)}</h2>
-        <div style="font-size:0.85rem;color:var(--sub);margin-bottom:6px;">
-          ${book.author ? `作者：${escapeHtml(book.author)} · ` : ''}更新於 ${book.updatedAt || ''}
+      <div class="notebook-date">${book.updatedAt || ''}</div>
+      <div class="detail-block">
+        <h2 style="margin:0 0 4px 0;font-size:1.25rem;line-height:32px;">${escapeHtml(book.title)}</h2>
+        <div style="font-size:0.84rem;color:var(--sub);margin-bottom:6px;">
+          ${book.author ? `作者：${escapeHtml(book.author)}` : ''}
         </div>
         <div>${tagsHtml}</div>
       </div>
@@ -995,7 +1078,7 @@
 
       <div class="detail-block">
         <div class="detail-label">讀後微行動實踐</div>
-        <div class="card" style="margin-bottom:0;">${actionsHtml}</div>
+        <div>${actionsHtml}</div>
       </div>
 
       ${book.quotes ? `
@@ -1014,16 +1097,11 @@
 
       ${book.reviewNote ? `
         <div class="detail-block">
-          <div class="detail-label">實踐後記（執行驗證）</div>
+          <div class="detail-label">實踐後記</div>
           <div class="detail-text">${escapeHtml(book.reviewNote)}</div>
         </div>
       ` : ''}
     `;
-  }
-
-  function closeDetail() {
-    document.getElementById('detailModal').classList.remove('open');
-    currentDetailId = null;
   }
 
   function editCurrentBook() {
@@ -1033,15 +1111,15 @@
 
   function deleteCurrentBook() {
     if (!currentDetailId) return;
-    if (!confirm('確定要刪除這本書的筆記與實踐紀錄嗎？')) return;
+    if (!confirm('確定要撕掉（刪除）這一頁的讀書筆記與實踐紀錄嗎？')) return;
     books = books.filter(b => b.id !== currentDetailId);
     persist();
-    closeDetail();
+    currentDetailId = null;
     renderAll();
-    showToast('已刪除該筆讀書紀錄');
+    switchView('listView');
+    showToast('已刪除該頁筆記');
   }
 
-  // 模組 3：一鍵複製純文字摘要
   function copyBookSummary() {
     const book = books.find(b => b.id === currentDetailId);
     if (!book) return;
@@ -1058,15 +1136,13 @@
     }
     if (book.reviewNote) lines.push(`\n🔄 實踐後記：\n${book.reviewNote}`);
 
-    const text = lines.join('\n');
-    navigator.clipboard.writeText(text).then(() => {
-      showToast('已複製整份讀書摘要到剪貼簿');
+    navigator.clipboard.writeText(lines.join('\n')).then(() => {
+      showToast('已複製這頁摘要到剪貼簿');
     }).catch(() => {
-      showToast('複製失敗，請手動選取文字複製');
+      showToast('複製失敗，請手動選取複製');
     });
   }
 
-  // JSON 匯出與匯入備份
   function exportJSON() {
     const blob = new Blob([JSON.stringify(books, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1086,7 +1162,7 @@
       try {
         const imported = JSON.parse(e.target.result);
         if (!Array.isArray(imported)) throw new Error('格式不符');
-        if (confirm(`讀取到 ${imported.length} 筆書籍資料，確定要覆蓋目前的資料嗎？（按取消則改為合併匯入）`)) {
+        if (confirm(`讀取到 ${imported.length} 頁書籍資料，確定要覆蓋目前的資料嗎？（按取消則改為合併匯入）`)) {
           books = imported;
         } else {
           const existingIds = new Set(books.map(b => b.id));
