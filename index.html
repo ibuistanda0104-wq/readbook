@@ -541,6 +541,8 @@
       margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .notebook-date-row {
@@ -692,8 +694,8 @@
       color: #FFF;
       border: none;
       border-radius: 10px;
-      padding: 7px 14px;
-      font-size: 0.88rem;
+      padding: 7px 13px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -716,8 +718,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.84rem;
+      padding: 7px 11px;
+      font-size: 0.83rem;
       cursor: pointer;
     }
 
@@ -726,8 +728,8 @@
       color: var(--warn);
       border: 1px solid #F2D2C7;
       border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.84rem;
+      padding: 7px 11px;
+      font-size: 0.83rem;
       cursor: pointer;
     }
 
@@ -758,6 +760,56 @@
       color: var(--sub);
       padding: 28px 12px;
       font-size: 0.9rem;
+    }
+
+    /* 分享讀書心得預覽彈窗 */
+    .share-sheet-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 29, 26, 0.72);
+      z-index: 90;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .share-sheet-overlay.open {
+      display: flex;
+    }
+
+    .share-dialog {
+      background: var(--paper);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .share-dialog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .share-card-preview {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .share-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     /* 全螢幕看圖燈箱 */
@@ -795,7 +847,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
-      z-index: 99;
+      z-index: 110;
       max-width: 90vw;
       text-align: center;
     }
@@ -911,7 +963,6 @@
         <input type="text" id="fSummary" class="nb-input" placeholder="這本書最核心的觀點是什麼？" oninput="scheduleDraft()" />
       </div>
 
-      <!-- 支援螢光筆畫重點的金句區塊 -->
       <div class="nb-field">
         <label class="nb-label">金句與重點摘錄（選取文字可畫重點）</label>
         <div class="highlighter-toolbar">
@@ -925,7 +976,6 @@
         <div id="fQuotes" class="nb-rich-editor" contenteditable="true" data-placeholder="在橫線上摘錄觸動你的句子，選取關鍵句即可用螢光筆畫重點..." oninput="scheduleDraft()"></div>
       </div>
 
-      <!-- 書頁照片附件（剪貼功能） -->
       <div class="nb-field">
         <label class="nb-label">書頁照片剪貼（重點段落／圖表）</label>
         <input type="file" id="photoInput" accept="image/*" capture="environment" multiple style="display:none" onchange="handlePhotoUpload(event)" />
@@ -933,7 +983,6 @@
         <div class="photo-grid" id="editorPhotoGrid"></div>
       </div>
 
-      <!-- 支援螢光筆畫重點的個人反思區塊 -->
       <div class="nb-field">
         <label class="nb-label">個人反思（選取文字可畫重點）</label>
         <div class="highlighter-toolbar">
@@ -966,8 +1015,8 @@
   <div id="detailView" class="view">
     <div class="notebook-topbar">
       <button class="btn-secondary" onclick="switchView('listView')">← 書頁列表</button>
-      <div style="display:flex;gap:6px;">
-        <button class="btn-secondary" onclick="copyBookSummary()">複製摘要</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-complete" onclick="openShareModal()">📤 分享心得</button>
         <button class="btn-secondary" onclick="editCurrentBook()">修改</button>
         <button class="btn-danger" onclick="deleteCurrentBook()">刪除</button>
       </div>
@@ -975,6 +1024,23 @@
     <div class="notebook-sheet" id="detailContent"></div>
   </div>
 
+</div>
+
+<!-- 分享讀書心得預覽與操作面板 -->
+<div class="share-sheet-overlay" id="shareModal" onclick="if(event.target===this) closeShareModal()">
+  <div class="share-dialog">
+    <div class="share-dialog-top">
+      <strong style="color:var(--accent);font-size:0.96rem;">分享這頁讀書心得</strong>
+      <button type="button" class="icon-btn" onclick="closeShareModal()">✕</button>
+    </div>
+    <img id="shareCardImg" class="share-card-preview" alt="讀書心得分享圖卡" />
+    <div class="share-btn-grid">
+      <button type="button" class="btn-complete" onclick="shareCardImage()">🖼️ 分享圖卡給朋友</button>
+      <button type="button" class="btn-secondary" onclick="downloadShareCard()">⬇️ 下載圖卡圖片</button>
+      <button type="button" class="btn-secondary" onclick="sharePlainText()">💬 傳送文字心得</button>
+      <button type="button" class="btn-secondary" onclick="copyBookSummary()">📋 複製純文字</button>
+    </div>
+  </div>
 </div>
 
 <!-- 全螢幕看圖燈箱 -->
@@ -1000,12 +1066,13 @@
   ];
 
   let books = [];
-  let readingDates = []; // 儲存 'YYYY-MM-DD' 陣列
+  let readingDates = [];
   let selectedTag = '全部';
   let currentDetailId = null;
   let draftTimer = null;
   let editorPhotos = [];
   let editorStarred = false;
+  let currentShareDataUrl = '';
 
   function getTodayStr() {
     const d = new Date();
@@ -1029,7 +1096,6 @@
       showToast('讀取本地資料異常');
     }
 
-    // 貼上純文字到螢光筆編輯器時避免帶入外部網頁雜亂格式
     ['fQuotes', 'fReflection'].forEach(id => {
       const el = document.getElementById(id);
       el.addEventListener('paste', function(e) {
@@ -1081,13 +1147,11 @@
     renderBooks();
   }
 
-  // 鼓勵讀書橫幅與閱讀連續天數計算
   function renderEncouragement() {
     const today = getTodayStr();
     const yesterday = getYesterdayStr();
     const checkedToday = readingDates.includes(today);
 
-    // 計算連續閱讀天數
     const uniqueSorted = Array.from(new Set(readingDates)).sort().reverse();
     let streak = 0;
     if (uniqueSorted.length > 0 && (uniqueSorted[0] === today || uniqueSorted[0] === yesterday)) {
@@ -1103,7 +1167,6 @@
       }
     }
 
-    // 根據收錄書頁數計算稱號
     const count = books.length;
     let rank = '🌱 啟程讀者';
     if (count >= 20) rank = '👑 終身踐行大師';
@@ -1146,7 +1209,6 @@
     }
   }
 
-  // 統計小儀表板
   function renderStats() {
     const today = getTodayStr();
     let totalExecutions = 0;
@@ -1173,7 +1235,6 @@
     document.getElementById('statStarred').textContent = starredCount;
   }
 
-  // 安全淨化帶螢光筆標籤的 HTML（僅保留 mark / u / br）
   function sanitizeHighlightHtml(rawHtml) {
     if (!rawHtml) return '';
     const temp = document.createElement('div');
@@ -1212,7 +1273,6 @@
     return (temp.textContent || temp.innerText || '').trim();
   }
 
-  // 螢光筆畫重點功能
   function applyHighlight(editorId, styleType) {
     const editor = document.getElementById(editorId);
     const sel = window.getSelection();
@@ -1232,7 +1292,6 @@
 
     try {
       const fragment = range.extractContents();
-      // 移除內部重複巢狀標籤
       fragment.querySelectorAll('mark, u').forEach(el => {
         el.replaceWith(...el.childNodes);
       });
@@ -1255,7 +1314,6 @@
     showToast('已清除此欄的畫線重點');
   }
 
-  // 隨機回顧（優先抽取畫過螢光筆的句子！）
   function renderRandomReview() {
     const box = document.getElementById('reviewContent');
     const candidates = books.filter(b =>
@@ -1270,7 +1328,6 @@
     }
 
     const pick = candidates[Math.floor(Math.random() * candidates.length)];
-    // 優先抓出該書畫過 mark 或 u 的重點句子
     const temp = document.createElement('div');
     temp.innerHTML = (pick.quotesHtml || pick.quotes || '') + ' ' + (pick.reflectionHtml || pick.reflection || '');
     const marks = Array.from(temp.querySelectorAll('mark, u')).map(m => m.outerHTML).filter(Boolean);
@@ -1293,7 +1350,6 @@
     `;
   }
 
-  // 全局習慣打卡與單次待實踐清單
   function renderGlobalActions() {
     const container = document.getElementById('globalActionsList');
     const countEl = document.getElementById('pendingCount');
@@ -1741,7 +1797,6 @@
       books.unshift(newBook);
       localStorage.removeItem(DRAFT_KEY);
 
-      // 新增筆記時順便幫今天自動完成閱讀打卡，給予正向鼓勵
       if (!readingDates.includes(todayStr)) {
         readingDates.push(todayStr);
         persistReadingLog();
@@ -1877,26 +1932,296 @@
     showToast('已刪除該頁筆記');
   }
 
-  function copyBookSummary() {
-    const book = books.find(b => b.id === currentDetailId);
-    if (!book) return;
-
-    const lines = [`📖 《${book.title}》${book.author ? ' - ' + book.author : ''}`];
+  // ===== 分享讀書心得功能（生成文青筆記本圖卡 + 原生分享） =====
+  function buildSharePlainText(book) {
+    const lines = [`📖 《${book.title}》${book.author ? ' — ' + book.author : ''}`];
     if (book.summary) lines.push(`\n💡 核心總結：\n${book.summary}`);
     const qText = stripHtmlToText(book.quotesHtml || book.quotes);
     if (qText) lines.push(`\n✍️ 金句摘錄：\n${qText}`);
     const rText = stripHtmlToText(book.reflectionHtml || book.reflection);
-    if (rText) lines.push(`\n💭 個人反思：\n${rText}`);
+    if (rText) lines.push(`\n💭 讀後反思：\n${rText}`);
     if (book.actions && book.actions.length > 0) {
-      lines.push(`\n✅ 讀後實踐行動：`);
+      lines.push(`\n✅ 我的讀後實踐行動：`);
       book.actions.forEach(a => {
-        lines.push(`${a.done ? '[x]' : '[ ]'} ${a.text}${a.type === 'habit' ? ` (連續 ${a.streak || 0} 天 / 累計 ${a.totalCount || a.streak || 0} 次)` : ''}`);
+        lines.push(`${a.done ? '☑' : '☐'} ${a.text}`);
       });
     }
     if (book.reviewNote) lines.push(`\n🔄 實踐後記：\n${book.reviewNote}`);
+    lines.push(`\n—— 記錄於「讀行筆記」`);
+    return lines.join('\n');
+  }
 
-    navigator.clipboard.writeText(lines.join('\n')).then(() => {
-      showToast('已複製這頁摘要到剪貼簿');
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const paragraphs = String(text || '').split('\n');
+    const lines = [];
+    paragraphs.forEach(para => {
+      if (!para.trim()) {
+        lines.push('');
+        return;
+      }
+      let current = '';
+      for (const ch of para) {
+        const test = current + ch;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+    });
+    return lines;
+  }
+
+  function generateShareCardImage(book) {
+    const width = 900;
+    const padX = 72;
+    const contentWidth = width - padX * 2 - 20;
+
+    // 準備各區塊文字
+    const tempCanvas = document.createElement('canvas');
+    const tctx = tempCanvas.getContext('2d');
+
+    tctx.font = 'bold 42px "Noto Sans TC", sans-serif';
+    const titleLines = wrapCanvasText(tctx, `《${book.title}》`, contentWidth);
+
+    tctx.font = '28px "Noto Sans TC", sans-serif';
+    const summaryLines = book.summary ? wrapCanvasText(tctx, book.summary, contentWidth - 36) : [];
+
+    // 優先抓畫線重點，否則用金句或反思
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = (book.quotesHtml || '') + '\n' + (book.reflectionHtml || '');
+    const marks = Array.from(tempDiv.querySelectorAll('mark, u')).map(m => m.textContent.trim()).filter(Boolean);
+    const quoteRaw = marks.length > 0
+      ? marks.join(' / ')
+      : (stripHtmlToText(book.quotesHtml || book.quotes) || stripHtmlToText(book.reflectionHtml || book.reflection));
+    const trimmedQuote = quoteRaw.length > 180 ? quoteRaw.slice(0, 180) + '…' : quoteRaw;
+
+    tctx.font = '26px "Noto Sans TC", sans-serif';
+    const quoteLines = trimmedQuote ? wrapCanvasText(tctx, `「${trimmedQuote}」`, contentWidth) : [];
+
+    const reflRaw = stripHtmlToText(book.reflectionHtml || book.reflection);
+    const showRefl = reflRaw && reflRaw !== quoteRaw;
+    const trimmedRefl = showRefl ? (reflRaw.length > 140 ? reflRaw.slice(0, 140) + '…' : reflRaw) : '';
+    const reflLines = trimmedRefl ? wrapCanvasText(tctx, trimmedRefl, contentWidth) : [];
+
+    const actionLines = (book.actions || []).slice(0, 3).map(a => `${a.done ? '☑' : '☐'} ${a.text}`);
+
+    // 動態計算畫布高度
+    let totalHeight = 160; // 頂部留白與日期
+    totalHeight += titleLines.length * 54 + (book.author ? 42 : 16);
+    if (summaryLines.length > 0) totalHeight += summaryLines.length * 40 + 68;
+    if (quoteLines.length > 0) totalHeight += quoteLines.length * 38 + 64;
+    if (reflLines.length > 0) totalHeight += reflLines.length * 38 + 64;
+    if (actionLines.length > 0) totalHeight += actionLines.length * 38 + 70;
+    totalHeight += 110; // 底部簽名欄
+    totalHeight = Math.max(totalHeight, 620);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = totalHeight;
+    const ctx = canvas.getContext('2d');
+
+    // 1. 暖米色紙張背景
+    ctx.fillStyle = '#FFFDF9';
+    ctx.fillRect(0, 0, width, totalHeight);
+
+    // 2. 橫線紋理
+    ctx.strokeStyle = '#EFECE4';
+    ctx.lineWidth = 1.5;
+    for (let y = 72; y < totalHeight - 50; y += 44) {
+      ctx.beginPath();
+      ctx.moveTo(40, y);
+      ctx.lineTo(width - 40, y);
+      ctx.stroke();
+    }
+
+    // 3. 左側筆記本裝訂紅線
+    ctx.strokeStyle = '#E6B8B0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(56, 36);
+    ctx.lineTo(56, totalHeight - 36);
+    ctx.stroke();
+
+    // 4. 外框線
+    ctx.strokeStyle = '#E2DDD3';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(20, 20, width - 40, totalHeight - 40);
+
+    let curY = 78;
+    const textX = 84;
+
+    // 頂部標籤與日期
+    ctx.fillStyle = '#7C7870';
+    ctx.font = '600 22px "Noto Sans TC", sans-serif';
+    ctx.fillText(`讀行筆記 · ${book.updatedAt || getTodayStr()}`, textX, curY);
+    curY += 54;
+
+    // 書名
+    ctx.fillStyle = '#2E2D2A';
+    ctx.font = 'bold 42px "Noto Sans TC", sans-serif';
+    titleLines.forEach(line => {
+      ctx.fillText(line, textX, curY);
+      curY += 54;
+    });
+
+    if (book.author) {
+      ctx.fillStyle = '#7C7870';
+      ctx.font = '25px "Noto Sans TC", sans-serif';
+      ctx.fillText(`作者：${book.author}`, textX, curY);
+      curY += 42;
+    } else {
+      curY += 12;
+    }
+
+    // 核心總結區塊
+    if (summaryLines.length > 0) {
+      const boxH = summaryLines.length * 40 + 34;
+      ctx.fillStyle = '#EBF0EC';
+      ctx.fillRect(textX, curY - 12, contentWidth, boxH);
+      ctx.fillStyle = '#3D5A45';
+      ctx.fillRect(textX, curY - 12, 8, boxH);
+
+      ctx.font = 'bold 27px "Noto Sans TC", sans-serif';
+      let sy = curY + 24;
+      summaryLines.forEach(line => {
+        ctx.fillText(line, textX + 24, sy);
+        sy += 40;
+      });
+      curY += boxH + 34;
+    }
+
+    // 金句／畫線重點
+    if (quoteLines.length > 0) {
+      ctx.fillStyle = '#3D5A45';
+      ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+      ctx.fillText('✦ 畫線重點與金句', textX, curY);
+      curY += 36;
+
+      ctx.fillStyle = '#2E2D2A';
+      ctx.font = '26px "Noto Sans TC", sans-serif';
+      quoteLines.forEach(line => {
+        ctx.fillText(line, textX, curY);
+        curY += 38;
+      });
+      curY += 24;
+    }
+
+    // 個人反思
+    if (reflLines.length > 0) {
+      ctx.fillStyle = '#3D5A45';
+      ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+      ctx.fillText('✦ 讀後反思', textX, curY);
+      curY += 36;
+
+      ctx.fillStyle = '#4A4945';
+      ctx.font = '25px "Noto Sans TC", sans-serif';
+      reflLines.forEach(line => {
+        ctx.fillText(line, textX, curY);
+        curY += 38;
+      });
+      curY += 24;
+    }
+
+    // 讀後實踐行動
+    if (actionLines.length > 0) {
+      ctx.fillStyle = '#3D5A45';
+      ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+      ctx.fillText('✦ 讀後實踐行動', textX, curY);
+      curY += 36;
+
+      ctx.fillStyle = '#2E2D2A';
+      ctx.font = '25px "Noto Sans TC", sans-serif';
+      actionLines.forEach(line => {
+        const shortAct = line.length > 28 ? line.slice(0, 28) + '…' : line;
+        ctx.fillText(shortAct, textX, curY);
+        curY += 38;
+      });
+    }
+
+    // 底部簽名欄
+    ctx.fillStyle = '#7C7870';
+    ctx.font = '22px "Noto Sans TC", sans-serif';
+    ctx.fillText('把閱讀化為行動 · 讀行筆記', textX, totalHeight - 48);
+
+    return canvas.toDataURL('image/png');
+  }
+
+  function openShareModal() {
+    const book = books.find(b => b.id === currentDetailId);
+    if (!book) return;
+    currentShareDataUrl = generateShareCardImage(book);
+    document.getElementById('shareCardImg').src = currentShareDataUrl;
+    document.getElementById('shareModal').classList.add('open');
+  }
+
+  function closeShareModal() {
+    document.getElementById('shareModal').classList.remove('open');
+  }
+
+  async function shareCardImage() {
+    const book = books.find(b => b.id === currentDetailId);
+    if (!book || !currentShareDataUrl) return;
+
+    try {
+      const res = await fetch(currentShareDataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], `讀書心得_${book.title}.png`, { type: 'image/png' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: `《${book.title}》讀書心得`,
+          text: `分享我剛讀完《${book.title}》的心得與實踐行動 📖`,
+          files: [file]
+        });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+
+    // 若桌面瀏覽器不支援檔案原生分享，改為自動下載並提示
+    downloadShareCard();
+  }
+
+  function downloadShareCard() {
+    const book = books.find(b => b.id === currentDetailId);
+    if (!book || !currentShareDataUrl) return;
+    const a = document.createElement('a');
+    a.href = currentShareDataUrl;
+    a.download = `讀書心得_${book.title}.png`;
+    a.click();
+    showToast('已儲存讀書心得分享圖卡，可直接傳給朋友！');
+  }
+
+  async function sharePlainText() {
+    const book = books.find(b => b.id === currentDetailId);
+    if (!book) return;
+    const text = buildSharePlainText(book);
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `《${book.title}》讀書心得`,
+          text
+        });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    copyBookSummary();
+  }
+
+  function copyBookSummary() {
+    const book = books.find(b => b.id === currentDetailId);
+    if (!book) return;
+    const text = buildSharePlainText(book);
+
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('已複製整份讀書心得，可直接貼給朋友！');
     }).catch(() => {
       showToast('複製失敗，請手動選取複製');
     });
