@@ -18,6 +18,7 @@
       --border: #E2DDD3;
       --accent: #3D5A45;
       --accent-light: #EBF0EC;
+      --star: #D99B26;
       --warn: #B85D3B;
       --placeholder: #B5B0A6;
       --radius: 14px;
@@ -35,10 +36,9 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      padding-bottom: 90px;
+      padding-bottom: 92px;
     }
 
-    /* 頂部導覽列 */
     header {
       position: sticky;
       top: 0;
@@ -85,7 +85,35 @@
       padding: 16px;
     }
 
-    /* 卡片區塊 */
+    /* 統計小儀表板 */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-item {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
     .card {
       background: var(--paper);
       border: 1px solid var(--border);
@@ -126,7 +154,7 @@
       align-items: center;
     }
 
-    /* 全局待辦行動清單 */
+    /* 全局待辦與習慣打卡清單 */
     .action-item {
       display: flex;
       align-items: flex-start;
@@ -166,7 +194,7 @@
     .action-sub {
       font-size: 0.76rem;
       color: var(--sub);
-      margin-top: 2px;
+      margin-top: 3px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -188,7 +216,11 @@
       color: #9C5A14;
     }
 
-    /* 搜尋與標籤篩選 */
+    .badge.streak {
+      background: #EEF5F0;
+      color: #2E6B43;
+    }
+
     .search-bar {
       width: 100%;
       padding: 10px 14px;
@@ -237,6 +269,11 @@
       transition: transform 0.1s ease;
     }
 
+    .book-card.pinned {
+      border-color: #E5CFA3;
+      background: linear-gradient(to bottom, #FFFDF7, #FFFDF9);
+    }
+
     .book-card:active {
       transform: scale(0.995);
     }
@@ -246,6 +283,26 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
+    }
+
+    .book-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      padding: 0 2px;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #D2CEC4;
+    }
+
+    .star-btn.active {
+      color: var(--star);
     }
 
     .book-title {
@@ -278,7 +335,6 @@
       margin-top: 8px;
     }
 
-    /* 懸浮新增按鈕 */
     .fab {
       position: fixed;
       right: 20px;
@@ -295,7 +351,6 @@
       z-index: 30;
     }
 
-    /* 分頁切換：列表頁 / 筆記本編輯頁 / 詳情書頁 */
     .view {
       display: none;
     }
@@ -323,7 +378,6 @@
         0 6px 20px rgba(46, 45, 42, 0.06);
     }
 
-    /* 筆記本左側裝訂邊線 */
     .notebook-sheet::before {
       content: "";
       position: absolute;
@@ -344,10 +398,16 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .notebook-date-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
     .notebook-date {
       font-size: 0.8rem;
       color: var(--sub);
-      margin-bottom: 12px;
       font-weight: 600;
     }
 
@@ -401,6 +461,54 @@
     .nb-input:focus,
     .nb-textarea:focus {
       border-bottom-color: var(--accent);
+    }
+
+    /* 筆記本照片剪貼區塊 */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .scrapbook-photo {
+      position: relative;
+      background: #FFFFFF;
+      padding: 6px 6px 18px 6px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      transform: rotate(-0.8deg);
+    }
+
+    .scrapbook-photo:nth-child(even) {
+      transform: rotate(0.9deg);
+    }
+
+    .scrapbook-photo img {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      display: block;
+      border-radius: 2px;
+      cursor: zoom-in;
+    }
+
+    .photo-del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(44, 44, 42, 0.78);
+      color: #FFF;
+      border: none;
+      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      line-height: 22px;
+      text-align: center;
+      padding: 0;
     }
 
     .action-builder-row {
@@ -507,6 +615,28 @@
       font-size: 0.9rem;
     }
 
+    /* 全螢幕看圖燈箱 */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 18, 0.92);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 6px;
+    }
+
     .toast {
       position: fixed;
       bottom: 85px;
@@ -531,7 +661,7 @@
 <body>
 
 <header>
-  <h1 id="headerTitle" onclick="switchView('listView')" style="cursor:pointer;">讀行筆記</h1>
+  <h1 onclick="switchView('listView')" style="cursor:pointer;">讀行筆記</h1>
   <div class="header-actions" id="listHeaderActions">
     <button class="icon-btn" onclick="exportJSON()">匯出備份</button>
     <button class="icon-btn" onclick="document.getElementById('importFile').click()">匯入</button>
@@ -541,8 +671,29 @@
 
 <div class="container">
 
-  <!-- 首頁：回顧、待辦與已寫好的書頁列表 -->
+  <!-- 首頁列表視圖 -->
   <div id="listView" class="view active">
+    <!-- 統計小儀表板 -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-num" id="statBooks">0</div>
+        <div class="stat-label">收錄書頁</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statExecutions">0</div>
+        <div class="stat-label">累計實踐</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statHabitsToday">0/0</div>
+        <div class="stat-label">今日習慣</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statStarred">0</div>
+        <div class="stat-label">星號精選</div>
+      </div>
+    </div>
+
+    <!-- 每日靈感隨機回顧 -->
     <div class="card review-box" id="reviewCard">
       <div class="section-title">
         <span>今日靈感回顧</span>
@@ -551,9 +702,10 @@
       <div id="reviewContent"></div>
     </div>
 
+    <!-- 全局實踐與習慣打卡清單（每日自動重置習慣） -->
     <div class="card">
       <div class="section-title">
-        <span>待實踐行動清單</span>
+        <span>今日習慣與待實踐行動</span>
         <span id="pendingCount" style="font-size:0.78rem;color:var(--sub);"></span>
       </div>
       <div id="globalActionsList"></div>
@@ -565,7 +717,7 @@
     <div id="booksList"></div>
   </div>
 
-  <!-- 筆記本書寫頁：打開直接書寫，按「完成」新增一頁 -->
+  <!-- 筆記本書寫頁 -->
   <div id="editorView" class="view">
     <div class="notebook-topbar">
       <button class="btn-secondary" onclick="cancelEditor()">← 返回</button>
@@ -574,7 +726,10 @@
     </div>
 
     <div class="notebook-sheet">
-      <div class="notebook-date" id="pageDateLabel"></div>
+      <div class="notebook-date-row">
+        <span class="notebook-date" id="pageDateLabel"></span>
+        <button type="button" class="star-btn" id="editorStarBtn" title="設為星號置頂精選" onclick="toggleEditorStar()">☆</button>
+      </div>
       <input type="hidden" id="editBookId" />
 
       <div class="nb-field">
@@ -603,6 +758,14 @@
         <textarea id="fQuotes" class="nb-textarea" placeholder="在橫線上摘錄觸動你的句子或重點..." oninput="scheduleDraft()"></textarea>
       </div>
 
+      <!-- 書頁照片附件（剪貼功能） -->
+      <div class="nb-field">
+        <label class="nb-label">書頁照片剪貼（重點段落／圖表）</label>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" multiple style="display:none" onchange="handlePhotoUpload(event)" />
+        <button type="button" class="btn-secondary" onclick="document.getElementById('photoInput').click()">📷 拍攝或插入書頁照片</button>
+        <div class="photo-grid" id="editorPhotoGrid"></div>
+      </div>
+
       <div class="nb-field">
         <label class="nb-label">個人反思（為什麼對我有感？）</label>
         <textarea id="fReflection" class="nb-textarea" placeholder="連結了你現階段的哪個生活場景或困惑？" oninput="scheduleDraft()"></textarea>
@@ -623,7 +786,7 @@
     </div>
   </div>
 
-  <!-- 單頁詳情檢視（筆記本紙頁檢視） -->
+  <!-- 單頁詳情檢視 -->
   <div id="detailView" class="view">
     <div class="notebook-topbar">
       <button class="btn-secondary" onclick="switchView('listView')">← 書頁列表</button>
@@ -638,6 +801,11 @@
 
 </div>
 
+<!-- 全螢幕看圖燈箱 -->
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" src="" alt="書頁照片預覽" />
+</div>
+
 <button class="fab" id="fabBtn" onclick="openEditor()">+ 寫新的一頁</button>
 <div class="toast" id="toast"></div>
 
@@ -649,6 +817,18 @@
   let selectedTag = '全部';
   let currentDetailId = null;
   let draftTimer = null;
+  let editorPhotos = [];
+  let editorStarred = false;
+
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getYesterdayStr() {
+    const d = new Date(Date.now() - 86400000);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
 
   function init() {
     try {
@@ -665,7 +845,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
     } catch (e) {
-      showToast('儲存失敗：請確認瀏覽器儲存空間');
+      showToast('儲存空間已滿，建議先匯出備份或減少單頁照片數量');
     }
   }
 
@@ -678,19 +858,46 @@
     if (viewId === 'listView') {
       fab.style.display = 'block';
       listActions.style.display = 'flex';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       fab.style.display = 'none';
       listActions.style.display = 'none';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function renderAll() {
+    renderStats();
     renderRandomReview();
     renderGlobalActions();
     renderTags();
     renderBooks();
+  }
+
+  // 統計小儀表板
+  function renderStats() {
+    const today = getTodayStr();
+    let totalExecutions = 0;
+    let totalHabits = 0;
+    let doneHabitsToday = 0;
+    let starredCount = 0;
+
+    books.forEach(b => {
+      if (b.starred) starredCount++;
+      (b.actions || []).forEach(a => {
+        if (a.type === 'habit') {
+          totalHabits++;
+          totalExecutions += (a.totalCount || a.streak || 0);
+          if (a.lastCheckDate === today) doneHabitsToday++;
+        } else {
+          if (a.done) totalExecutions += 1;
+        }
+      });
+    });
+
+    document.getElementById('statBooks').textContent = books.length;
+    document.getElementById('statExecutions').textContent = totalExecutions;
+    document.getElementById('statHabitsToday').textContent = `${doneHabitsToday}/${totalHabits}`;
+    document.getElementById('statStarred').textContent = starredCount;
   }
 
   // 隨機回顧
@@ -719,36 +926,48 @@
     `;
   }
 
-  // 全局待辦行動
+  // 全局習慣打卡與單次待實踐清單（支援每日自動重置習慣）
   function renderGlobalActions() {
     const container = document.getElementById('globalActionsList');
     const countEl = document.getElementById('pendingCount');
-    const pendingItems = [];
+    const today = getTodayStr();
+    const yesterday = getYesterdayStr();
+    const items = [];
 
     books.forEach(book => {
       (book.actions || []).forEach((act, idx) => {
-        if (!act.done) pendingItems.push({ book, act, idx });
+        if (act.type === 'habit') {
+          const checkedToday = act.lastCheckDate === today;
+          const displayStreak = (act.lastCheckDate === today || act.lastCheckDate === yesterday) ? (act.streak || 0) : 0;
+          const totalCount = act.totalCount || act.streak || 0;
+          items.push({ book, act, idx, isHabit: true, checkedToday, displayStreak, totalCount });
+        } else if (!act.done) {
+          items.push({ book, act, idx, isHabit: false, checkedToday: false });
+        }
       });
     });
 
-    countEl.textContent = pendingItems.length > 0 ? `尚有 ${pendingItems.length} 項` : '全部完成';
+    // 未勾選排在前面，今天已打卡習慣排後面
+    items.sort((a, b) => Number(a.checkedToday) - Number(b.checkedToday));
 
-    if (pendingItems.length === 0) {
+    const remaining = items.filter(i => !i.checkedToday).length;
+    countEl.textContent = remaining > 0 ? `今日尚有 ${remaining} 項` : (items.length > 0 ? '今日全部達成' : '');
+
+    if (items.length === 0) {
       container.innerHTML = `<div style="font-size:0.86rem;color:var(--sub);">目前沒有待執行的行動項目。</div>`;
       return;
     }
 
-    container.innerHTML = pendingItems.map(({ book, act, idx }) => {
-      const isHabit = act.type === 'habit';
-      const streakText = isHabit ? ` · 已打卡 ${act.streak || 0} 次` : '';
+    container.innerHTML = items.map(({ book, act, idx, isHabit, checkedToday, displayStreak, totalCount }) => {
       return `
         <div class="action-item">
-          <input type="checkbox" class="action-check" onchange="toggleAction('${book.id}', ${idx})" />
+          <input type="checkbox" class="action-check" ${checkedToday ? 'checked' : ''} onchange="toggleAction('${book.id}', ${idx})" />
           <div class="action-content">
-            <span class="action-text">${escapeHtml(act.text)}</span>
+            <span class="action-text ${checkedToday ? 'done' : ''}">${escapeHtml(act.text)}</span>
             <div class="action-sub">
-              <span class="badge ${isHabit ? 'habit' : ''}">${isHabit ? '習慣養成' : '單次任務'}</span>
-              <span>《${escapeHtml(book.title)}》${streakText}</span>
+              <span class="badge ${isHabit ? 'habit' : ''}">${isHabit ? '每日習慣' : '單次任務'}</span>
+              ${isHabit ? `<span class="badge streak">連續 ${displayStreak} 天 · 累計 ${totalCount} 次</span>` : ''}
+              <span>《${escapeHtml(book.title)}》</span>
             </div>
           </div>
         </div>
@@ -756,20 +975,35 @@
     }).join('');
   }
 
+  // 切換打卡／完成狀態
   function toggleAction(bookId, actionIdx) {
     const book = books.find(b => b.id === bookId);
     if (!book || !book.actions[actionIdx]) return;
 
     const act = book.actions[actionIdx];
+    const today = getTodayStr();
+    const yesterday = getYesterdayStr();
+
     if (act.type === 'habit') {
-      const today = new Date().toISOString().slice(0, 10);
       if (act.lastCheckDate === today) {
-        act.done = !act.done;
+        // 取消今日打卡
+        act.lastCheckDate = act.prevCheckDate || '';
+        act.streak = Math.max(0, (act.streak || 1) - 1);
+        act.totalCount = Math.max(0, (act.totalCount || 1) - 1);
+        act.done = false;
+        showToast('已取消今日打卡');
       } else {
-        act.streak = (act.streak || 0) + 1;
+        // 完成今日打卡
+        act.prevCheckDate = act.lastCheckDate || '';
+        if (act.lastCheckDate === yesterday) {
+          act.streak = (act.streak || 0) + 1;
+        } else {
+          act.streak = 1;
+        }
+        act.totalCount = (act.totalCount || 0) + 1;
         act.lastCheckDate = today;
         act.done = true;
-        showToast(`習慣打卡成功！累計 ${act.streak} 次`);
+        showToast(`今日習慣打卡完成！已連續 ${act.streak} 天`);
       }
     } else {
       act.done = !act.done;
@@ -781,26 +1015,25 @@
     if (currentDetailId === bookId) renderDetailContent(book);
   }
 
-  function checkHabitAgain(bookId, actionIdx) {
+  // 列表快速切換星號置頂
+  function toggleBookStar(event, bookId) {
+    event.stopPropagation();
     const book = books.find(b => b.id === bookId);
     if (!book) return;
-    const act = book.actions[actionIdx];
-    act.streak = (act.streak || 0) + 1;
-    act.lastCheckDate = new Date().toISOString().slice(0, 10);
-    act.done = true;
+    book.starred = !book.starred;
     persist();
     renderAll();
-    renderDetailContent(book);
-    showToast(`打卡 +1！累計 ${act.streak} 次`);
+    if (currentDetailId === bookId) renderDetailContent(book);
+    showToast(book.starred ? '已設為星號置頂精選' : '已取消星號置頂');
   }
 
   function renderTags() {
-    const tagSet = new Set(['全部']);
+    const tagSet = new Set(['全部', '★ 星號精選']);
     books.forEach(b => (b.tags || []).forEach(t => tagSet.add(t)));
 
     document.getElementById('tagFilterRow').innerHTML = Array.from(tagSet).map(tag => `
       <div class="tag-chip ${selectedTag === tag ? 'active' : ''}" onclick="selectTag('${escapeHtml(tag)}')">
-        ${tag === '全部' ? '全部' : '#' + escapeHtml(tag)}
+        ${(tag === '全部' || tag === '★ 星號精選') ? escapeHtml(tag) : '#' + escapeHtml(tag)}
       </div>
     `).join('');
   }
@@ -814,45 +1047,125 @@
   function renderBooks() {
     const list = document.getElementById('booksList');
     const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+    const today = getTodayStr();
 
-    const filtered = books.filter(b => {
-      const matchTag = selectedTag === '全部' || (b.tags || []).includes(selectedTag);
-      if (!matchTag) return false;
-      if (!kw) return true;
-      const haystack = [
-        b.title, b.author, b.summary, b.quotes, b.reflection, b.reviewNote,
-        ...(b.tags || []), ...(b.actions || []).map(a => a.text)
-      ].join(' ').toLowerCase();
-      return haystack.includes(kw);
-    });
+    const filtered = books
+      .filter(b => {
+        if (selectedTag === '★ 星號精選' && !b.starred) return false;
+        if (selectedTag !== '全部' && selectedTag !== '★ 星號精選' && !(b.tags || []).includes(selectedTag)) return false;
+        if (!kw) return true;
+        const haystack = [
+          b.title, b.author, b.summary, b.quotes, b.reflection, b.reviewNote,
+          ...(b.tags || []), ...(b.actions || []).map(a => a.text)
+        ].join(' ').toLowerCase();
+        return haystack.includes(kw);
+      })
+      // 星號置頂排序
+      .sort((a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)));
 
     if (filtered.length === 0) {
-      list.innerHTML = `<div class="empty-state">目前還沒有寫好的書頁。<br>點右下角「+ 寫新的一頁」，直接在筆記本上開始書寫吧！</div>`;
+      list.innerHTML = `<div class="empty-state">目前沒有符合的書頁。<br>點右下角「+ 寫新的一頁」，直接在筆記本上開始書寫吧！</div>`;
       return;
     }
 
     list.innerHTML = filtered.map(b => {
       const totalAct = (b.actions || []).length;
-      const doneAct = (b.actions || []).filter(a => a.done).length;
+      const doneAct = (b.actions || []).filter(a => a.type === 'habit' ? a.lastCheckDate === today : a.done).length;
       const tagsHtml = (b.tags || []).map(t => `<span class="badge">#${escapeHtml(t)}</span>`).join(' ');
+      const photoCount = (b.photos || []).length;
 
       return `
-        <div class="card book-card" onclick="openDetail('${b.id}')">
+        <div class="card book-card ${b.starred ? 'pinned' : ''}" onclick="openDetail('${b.id}')">
           <div class="book-header">
             <div>
-              <h3 class="book-title">${escapeHtml(b.title)}</h3>
+              <div class="book-title-wrap">
+                <button type="button" class="star-btn ${b.starred ? 'active' : ''}" onclick="toggleBookStar(event, '${b.id}')">${b.starred ? '★' : '☆'}</button>
+                <h3 class="book-title">${escapeHtml(b.title)}</h3>
+              </div>
               ${b.author ? `<div class="book-author">${escapeHtml(b.author)}</div>` : ''}
             </div>
             <div>${tagsHtml}</div>
           </div>
           ${b.summary ? `<div class="book-summary">${escapeHtml(b.summary)}</div>` : ''}
           <div class="book-footer">
-            <span>實踐進度：${doneAct} / ${totalAct} 項</span>
+            <span>實踐進度：${doneAct} / ${totalAct} 項${photoCount > 0 ? ` · 📷 ${photoCount} 張書頁` : ''}</span>
             <span>${b.updatedAt || ''}</span>
           </div>
         </div>
       `;
     }).join('');
+  }
+
+  // 照片自動壓縮轉 Base64
+  function handlePhotoUpload(event) {
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) return;
+
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxSide = 1000;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.72);
+          editorPhotos.push(compressed);
+          renderEditorPhotos();
+          scheduleDraft();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    event.target.value = '';
+  }
+
+  function renderEditorPhotos() {
+    const grid = document.getElementById('editorPhotoGrid');
+    grid.innerHTML = editorPhotos.map((src, idx) => `
+      <div class="scrapbook-photo">
+        <img src="${src}" alt="書頁照片" onclick="openLightbox('${src}')" />
+        <button type="button" class="photo-del-btn" onclick="removeEditorPhoto(${idx})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function removeEditorPhoto(idx) {
+    editorPhotos.splice(idx, 1);
+    renderEditorPhotos();
+    scheduleDraft();
+  }
+
+  function openLightbox(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('open');
+  }
+
+  function toggleEditorStar() {
+    editorStarred = !editorStarred;
+    updateEditorStarUI();
+    scheduleDraft();
+  }
+
+  function updateEditorStarUI() {
+    const btn = document.getElementById('editorStarBtn');
+    btn.textContent = editorStarred ? '★' : '☆';
+    btn.classList.toggle('active', editorStarred);
   }
 
   // 打開筆記本書寫頁
@@ -861,11 +1174,10 @@
     const builder = document.getElementById('actionBuilders');
     builder.innerHTML = '';
 
-    const now = new Date();
-    const dateDisplay = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+    const todayStr = getTodayStr().replace(/-/g, '/');
 
     if (bookToEdit) {
-      document.getElementById('pageDateLabel').textContent = `修改書頁 · ${bookToEdit.updatedAt || dateDisplay}`;
+      document.getElementById('pageDateLabel').textContent = `修改書頁 · ${bookToEdit.updatedAt || todayStr}`;
       document.getElementById('editBookId').value = bookToEdit.id;
       document.getElementById('fTitle').value = bookToEdit.title || '';
       document.getElementById('fAuthor').value = bookToEdit.author || '';
@@ -874,15 +1186,19 @@
       document.getElementById('fQuotes').value = bookToEdit.quotes || '';
       document.getElementById('fReflection').value = bookToEdit.reflection || '';
       document.getElementById('fReviewNote').value = bookToEdit.reviewNote || '';
+      editorPhotos = [...(bookToEdit.photos || [])];
+      editorStarred = Boolean(bookToEdit.starred);
+      updateEditorStarUI();
+      renderEditorPhotos();
       document.getElementById('draftStatus').textContent = '修改中';
 
       if (bookToEdit.actions && bookToEdit.actions.length > 0) {
-        bookToEdit.actions.forEach(a => addActionRow(a.text, a.type, a.done, a.streak));
+        bookToEdit.actions.forEach(a => addActionRow(a));
       } else {
         addActionRow();
       }
     } else {
-      document.getElementById('pageDateLabel').textContent = `新的一頁 · ${dateDisplay}`;
+      document.getElementById('pageDateLabel').textContent = `新的一頁 · ${todayStr}`;
       document.getElementById('editBookId').value = '';
 
       const draftRaw = localStorage.getItem(DRAFT_KEY);
@@ -896,13 +1212,21 @@
           document.getElementById('fQuotes').value = d.quotes || '';
           document.getElementById('fReflection').value = d.reflection || '';
           document.getElementById('fReviewNote').value = d.reviewNote || '';
-          (d.actions && d.actions.length ? d.actions : [{ text: '', type: 'todo' }]).forEach(a => addActionRow(a.text, a.type));
+          editorPhotos = Array.isArray(d.photos) ? d.photos : [];
+          editorStarred = Boolean(d.starred);
+          updateEditorStarUI();
+          renderEditorPhotos();
+          (d.actions && d.actions.length ? d.actions : [{ text: '', type: 'todo' }]).forEach(a => addActionRow(a));
           document.getElementById('draftStatus').textContent = '已恢復上次草稿';
           return;
         } catch (e) {}
       }
 
       clearEditorFields();
+      editorPhotos = [];
+      editorStarred = false;
+      updateEditorStarUI();
+      renderEditorPhotos();
       addActionRow();
       document.getElementById('draftStatus').textContent = '';
     }
@@ -923,19 +1247,24 @@
     }
   }
 
-  function addActionRow(text = '', type = 'todo', done = false, streak = 0) {
+  function addActionRow(actObj = { text: '', type: 'todo', done: false, streak: 0, totalCount: 0, lastCheckDate: '', prevCheckDate: '' }) {
     const builder = document.getElementById('actionBuilders');
     const row = document.createElement('div');
     row.className = 'action-builder-row';
-    row.dataset.done = done ? '1' : '0';
-    row.dataset.streak = streak || 0;
+    row.dataset.meta = JSON.stringify({
+      done: Boolean(actObj.done),
+      streak: actObj.streak || 0,
+      totalCount: actObj.totalCount || actObj.streak || 0,
+      lastCheckDate: actObj.lastCheckDate || '',
+      prevCheckDate: actObj.prevCheckDate || ''
+    });
 
     row.innerHTML = `
       <select onchange="scheduleDraft()">
-        <option value="todo" ${type === 'todo' ? 'selected' : ''}>單次任務</option>
-        <option value="habit" ${type === 'habit' ? 'selected' : ''}>習慣養成</option>
+        <option value="todo" ${actObj.type === 'todo' ? 'selected' : ''}>單次任務</option>
+        <option value="habit" ${actObj.type === 'habit' ? 'selected' : ''}>每日習慣</option>
       </select>
-      <input type="text" placeholder="寫下具體可執行的微行動..." value="${escapeHtml(text)}" oninput="scheduleDraft()" />
+      <input type="text" placeholder="寫下具體可執行的微行動..." value="${escapeHtml(actObj.text || '')}" oninput="scheduleDraft()" />
       <button type="button" class="icon-btn" onclick="this.parentElement.remove();scheduleDraft();">✕</button>
     `;
     builder.appendChild(row);
@@ -955,13 +1284,19 @@
         quotes: document.getElementById('fQuotes').value,
         reflection: document.getElementById('fReflection').value,
         reviewNote: document.getElementById('fReviewNote').value,
+        photos: editorPhotos,
+        starred: editorStarred,
         actions: actionRows.map(r => ({
           type: r.querySelector('select').value,
           text: r.querySelector('input').value
         }))
       };
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-      document.getElementById('draftStatus').textContent = '草稿已暫存';
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        document.getElementById('draftStatus').textContent = '草稿已暫存';
+      } catch (e) {
+        document.getElementById('draftStatus').textContent = '照片較多，請按完成儲存';
+      }
     }, 2000);
   }
 
@@ -979,15 +1314,21 @@
 
     const actionRows = Array.from(document.querySelectorAll('#actionBuilders .action-builder-row'));
     const actions = actionRows
-      .map(r => ({
-        type: r.querySelector('select').value,
-        text: r.querySelector('input').value.trim(),
-        done: r.dataset.done === '1',
-        streak: parseInt(r.dataset.streak || '0', 10)
-      }))
+      .map(r => {
+        const meta = JSON.parse(r.dataset.meta || '{}');
+        return {
+          type: r.querySelector('select').value,
+          text: r.querySelector('input').value.trim(),
+          done: meta.done || false,
+          streak: meta.streak || 0,
+          totalCount: meta.totalCount || 0,
+          lastCheckDate: meta.lastCheckDate || '',
+          prevCheckDate: meta.prevCheckDate || ''
+        };
+      })
       .filter(a => a.text.length > 0);
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getTodayStr();
 
     if (editId) {
       const idx = books.findIndex(b => b.id === editId);
@@ -1001,6 +1342,8 @@
           quotes: document.getElementById('fQuotes').value.trim(),
           reflection: document.getElementById('fReflection').value.trim(),
           reviewNote: document.getElementById('fReviewNote').value.trim(),
+          photos: editorPhotos,
+          starred: editorStarred,
           actions,
           updatedAt: todayStr
         };
@@ -1019,6 +1362,8 @@
         quotes: document.getElementById('fQuotes').value.trim(),
         reflection: document.getElementById('fReflection').value.trim(),
         reviewNote: document.getElementById('fReviewNote').value.trim(),
+        photos: editorPhotos,
+        starred: editorStarred,
         actions,
         updatedAt: todayStr
       };
@@ -1040,19 +1385,39 @@
   }
 
   function renderDetailContent(book) {
+    const today = getTodayStr();
+    const yesterday = getYesterdayStr();
     const tagsHtml = (book.tags || []).map(t => `<span class="badge">#${escapeHtml(t)}</span>`).join(' ');
+
+    const photosHtml = (book.photos && book.photos.length > 0) ? `
+      <div class="detail-block">
+        <div class="detail-label">書頁照片剪貼（點擊可放大）</div>
+        <div class="photo-grid">
+          ${book.photos.map(src => `
+            <div class="scrapbook-photo">
+              <img src="${src}" alt="書頁照片" onclick="openLightbox('${src}')" />
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : '';
+
     const actionsHtml = (book.actions || []).length === 0
       ? `<div style="color:var(--sub);font-size:0.88rem;">尚未設定實踐行動</div>`
       : book.actions.map((act, idx) => {
           const isHabit = act.type === 'habit';
+          const checked = isHabit ? (act.lastCheckDate === today) : act.done;
+          const displayStreak = (act.lastCheckDate === today || act.lastCheckDate === yesterday) ? (act.streak || 0) : 0;
+          const totalCount = act.totalCount || act.streak || 0;
+
           return `
             <div class="action-item">
-              <input type="checkbox" class="action-check" ${act.done ? 'checked' : ''} onchange="toggleAction('${book.id}', ${idx})" />
+              <input type="checkbox" class="action-check" ${checked ? 'checked' : ''} onchange="toggleAction('${book.id}', ${idx})" />
               <div class="action-content">
-                <span class="action-text ${act.done ? 'done' : ''}">${escapeHtml(act.text)}</span>
+                <span class="action-text ${checked ? 'done' : ''}">${escapeHtml(act.text)}</span>
                 <div class="action-sub">
-                  <span class="badge ${isHabit ? 'habit' : ''}">${isHabit ? '習慣養成' : '單次任務'}</span>
-                  ${isHabit ? `<span>累計打卡 ${act.streak || 0} 次</span> <button class="icon-btn" style="padding:1px 7px;font-size:0.72rem;" onclick="checkHabitAgain('${book.id}', ${idx})">+1 打卡</button>` : ''}
+                  <span class="badge ${isHabit ? 'habit' : ''}">${isHabit ? '每日習慣' : '單次任務'}</span>
+                  ${isHabit ? `<span class="badge streak">連續 ${displayStreak} 天 · 累計 ${totalCount} 次</span>` : ''}
                 </div>
               </div>
             </div>
@@ -1060,7 +1425,11 @@
         }).join('');
 
     document.getElementById('detailContent').innerHTML = `
-      <div class="notebook-date">${book.updatedAt || ''}</div>
+      <div class="notebook-date-row">
+        <span class="notebook-date">${book.updatedAt || ''}</span>
+        <button type="button" class="star-btn ${book.starred ? 'active' : ''}" onclick="toggleBookStar(event, '${book.id}')">${book.starred ? '★' : '☆'}</button>
+      </div>
+
       <div class="detail-block">
         <h2 style="margin:0 0 4px 0;font-size:1.25rem;line-height:32px;">${escapeHtml(book.title)}</h2>
         <div style="font-size:0.84rem;color:var(--sub);margin-bottom:6px;">
@@ -1087,6 +1456,8 @@
           <div class="detail-text">${escapeHtml(book.quotes)}</div>
         </div>
       ` : ''}
+
+      ${photosHtml}
 
       ${book.reflection ? `
         <div class="detail-block">
@@ -1131,7 +1502,7 @@
     if (book.actions && book.actions.length > 0) {
       lines.push(`\n✅ 讀後實踐行動：`);
       book.actions.forEach(a => {
-        lines.push(`${a.done ? '[x]' : '[ ]'} ${a.text}${a.type === 'habit' ? ` (習慣累計 ${a.streak || 0} 次)` : ''}`);
+        lines.push(`${a.done ? '[x]' : '[ ]'} ${a.text}${a.type === 'habit' ? ` (連續 ${a.streak || 0} 天 / 累計 ${a.totalCount || a.streak || 0} 次)` : ''}`);
       });
     }
     if (book.reviewNote) lines.push(`\n🔄 實踐後記：\n${book.reviewNote}`);
@@ -1148,7 +1519,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `讀行筆記備份_${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `讀行筆記備份_${getTodayStr()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('已匯出 JSON 備份檔');
