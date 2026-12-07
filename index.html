@@ -58,6 +58,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     header h1 {
@@ -66,11 +67,14 @@
       font-weight: 700;
       letter-spacing: 0.5px;
       color: var(--accent);
+      white-space: nowrap;
     }
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .icon-btn {
@@ -78,9 +82,10 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
+      padding: 6px 9px;
+      font-size: 0.8rem;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .icon-btn:active {
@@ -795,7 +800,21 @@
       font-size: 0.9rem;
     }
 
-    /* 分享讀書心得預覽彈窗 */
+    /* 回收桶項目 */
+    .trash-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .trash-item:last-child {
+      border-bottom: none;
+    }
+
+    /* 分享讀書心得與回收桶彈窗 */
     .share-sheet-overlay {
       display: none;
       position: fixed;
@@ -867,26 +886,43 @@
       border-radius: 6px;
     }
 
+    /* 含「復原」按鈕的底部提示列 */
     .toast {
       position: fixed;
       bottom: 85px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(46, 45, 42, 0.92);
+      background: rgba(46, 45, 42, 0.95);
       color: #FFF;
-      padding: 9px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 0.84rem;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
       z-index: 110;
-      max-width: 90vw;
-      text-align: center;
+      max-width: 92vw;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     }
 
     .toast.show {
       opacity: 1;
+      pointer-events: auto;
+    }
+
+    .undo-pill-btn {
+      background: #FFF5B8;
+      color: #2E2D2A;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -895,6 +931,7 @@
 <header>
   <h1 onclick="switchView('listView')" style="cursor:pointer;">讀行筆記</h1>
   <div class="header-actions" id="listHeaderActions">
+    <button class="icon-btn" id="trashHeaderBtn" onclick="openTrashModal()">🗑️ 回收桶</button>
     <button class="icon-btn" onclick="exportJSON()">匯出備份</button>
     <button class="icon-btn" onclick="document.getElementById('importFile').click()">匯入</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
@@ -1065,6 +1102,18 @@
 
 </div>
 
+<!-- 回收桶（恢復誤刪書頁）視窗 -->
+<div class="share-sheet-overlay" id="trashModal" onclick="if(event.target===this) closeTrashModal()">
+  <div class="share-dialog">
+    <div class="share-dialog-top">
+      <strong style="color:var(--accent);font-size:0.96rem;">🗑️ 回收桶（可救回誤刪的書頁）</strong>
+      <button type="button" class="icon-btn" onclick="closeTrashModal()">✕</button>
+    </div>
+    <div id="trashListContainer"></div>
+    <div style="margin-top:12px;text-align:right;" id="trashFooterActions"></div>
+  </div>
+</div>
+
 <!-- 分享讀書心得預覽與操作面板 -->
 <div class="share-sheet-overlay" id="shareModal" onclick="if(event.target===this) closeShareModal()">
   <div class="share-dialog">
@@ -1092,6 +1141,7 @@
 
 <script>
   const STORAGE_KEY = 'read_action_books_v1';
+  const TRASH_KEY = 'read_action_trash_v1';
   const DRAFT_KEY = 'read_action_draft_v1';
   const READING_LOG_KEY = 'read_action_reading_dates_v1';
 
@@ -1114,10 +1164,13 @@
   ];
 
   let books = [];
+  let trashedBooks = [];
   let readingDates = [];
   let selectedTag = '全部';
   let currentDetailId = null;
   let draftTimer = null;
+  let toastTimer = null;
+  let pendingUndoFn = null;
   let editorPhotos = [];
   let editorStarred = false;
   let currentShareDataUrl = '';
@@ -1136,10 +1189,13 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       books = raw ? JSON.parse(raw) : [];
+      const trashRaw = localStorage.getItem(TRASH_KEY);
+      trashedBooks = trashRaw ? JSON.parse(trashRaw) : [];
       const logRaw = localStorage.getItem(READING_LOG_KEY);
       readingDates = logRaw ? JSON.parse(logRaw) : [];
     } catch (e) {
       books = [];
+      trashedBooks = [];
       readingDates = [];
       showToast('讀取本地資料異常');
     }
@@ -1162,6 +1218,12 @@
     } catch (e) {
       showToast('儲存空間已滿，建議先匯出備份或減少單頁照片數量');
     }
+  }
+
+  function persistTrash() {
+    try {
+      localStorage.setItem(TRASH_KEY, JSON.stringify(trashedBooks));
+    } catch (e) {}
   }
 
   function persistReadingLog() {
@@ -1187,12 +1249,18 @@
   }
 
   function renderAll() {
+    updateTrashBadge();
     renderEncouragement();
     renderStats();
     renderRandomReview();
     renderGlobalActions();
     renderTags();
     renderBooks();
+  }
+
+  function updateTrashBadge() {
+    const btn = document.getElementById('trashHeaderBtn');
+    btn.textContent = trashedBooks.length > 0 ? `🗑️ 回收桶 (${trashedBooks.length})` : '🗑️ 回收桶';
   }
 
   function renderEncouragement() {
@@ -1335,6 +1403,7 @@
       return;
     }
 
+    const prevHtml = editor.innerHTML;
     const wrapper = document.createElement(styleType === 'line' ? 'u' : 'mark');
     wrapper.className = styleType === 'line' ? 'hl-line' : `hl-${styleType}`;
 
@@ -1347,7 +1416,10 @@
       range.insertNode(wrapper);
       sel.removeAllRanges();
       scheduleDraft();
-      showToast('已畫上馬卡龍重點！');
+      showToast('已畫上馬卡龍重點！', () => {
+        editor.innerHTML = prevHtml;
+        scheduleDraft();
+      });
     } catch (e) {
       showToast('請選取同一段落內的文字畫線');
     }
@@ -1355,11 +1427,15 @@
 
   function clearHighlights(editorId) {
     const editor = document.getElementById(editorId);
+    const prevHtml = editor.innerHTML;
     editor.querySelectorAll('mark, u').forEach(el => {
       el.replaceWith(...el.childNodes);
     });
     scheduleDraft();
-    showToast('已清除此欄的畫線重點');
+    showToast('已清除此欄的畫線重點', () => {
+      editor.innerHTML = prevHtml;
+      scheduleDraft();
+    });
   }
 
   function renderRandomReview() {
@@ -1613,9 +1689,14 @@
   }
 
   function removeEditorPhoto(idx) {
-    editorPhotos.splice(idx, 1);
+    const removed = editorPhotos.splice(idx, 1)[0];
     renderEditorPhotos();
     scheduleDraft();
+    showToast('已移除照片', () => {
+      editorPhotos.splice(idx, 0, removed);
+      renderEditorPhotos();
+      scheduleDraft();
+    });
   }
 
   function openLightbox(src) {
@@ -1733,9 +1814,21 @@
         <option value="habit" ${actObj.type === 'habit' ? 'selected' : ''}>每日習慣</option>
       </select>
       <input type="text" placeholder="寫下具體可執行的微行動..." value="${escapeHtml(actObj.text || '')}" oninput="scheduleDraft()" />
-      <button type="button" class="icon-btn" onclick="this.parentElement.remove();scheduleDraft();">✕</button>
+      <button type="button" class="icon-btn" onclick="removeActionRowWithUndo(this)">✕</button>
     `;
     builder.appendChild(row);
+  }
+
+  function removeActionRowWithUndo(btn) {
+    const row = btn.parentElement;
+    const parent = row.parentElement;
+    const nextSibling = row.nextSibling;
+    row.remove();
+    scheduleDraft();
+    showToast('已移除該項行動', () => {
+      parent.insertBefore(row, nextSibling);
+      scheduleDraft();
+    });
   }
 
   function scheduleDraft() {
@@ -1969,17 +2062,96 @@
     if (book) openEditor(book);
   }
 
+  // ===== 刪除移入回收桶 + 即時復原功能 =====
   function deleteCurrentBook() {
     if (!currentDetailId) return;
-    if (!confirm('確定要撕掉（刪除）這一頁的讀書筆記與實踐紀錄嗎？')) return;
-    books = books.filter(b => b.id !== currentDetailId);
+    const idx = books.findIndex(b => b.id === currentDetailId);
+    if (idx === -1) return;
+
+    const removedBook = books.splice(idx, 1)[0];
+    removedBook.deletedAt = getTodayStr();
+    trashedBooks.unshift(removedBook);
+
     persist();
+    persistTrash();
     currentDetailId = null;
     renderAll();
     switchView('listView');
-    showToast('已刪除該頁筆記');
+
+    showToast(`已將《${removedBook.title}》移至回收桶`, () => {
+      restoreFromTrash(removedBook.id);
+    });
   }
 
+  function restoreFromTrash(bookId) {
+    const tIdx = trashedBooks.findIndex(b => b.id === bookId);
+    if (tIdx === -1) return;
+    const restored = trashedBooks.splice(tIdx, 1)[0];
+    delete restored.deletedAt;
+    books.unshift(restored);
+    persist();
+    persistTrash();
+    renderAll();
+    if (document.getElementById('trashModal').classList.contains('open')) {
+      renderTrashList();
+    }
+    showToast(`已成功救回《${restored.title}》！`);
+  }
+
+  function permanentDeleteFromTrash(bookId) {
+    if (!confirm('永久刪除後將無法再還原，確定嗎？')) return;
+    trashedBooks = trashedBooks.filter(b => b.id !== bookId);
+    persistTrash();
+    updateTrashBadge();
+    renderTrashList();
+    showToast('已永久刪除該頁');
+  }
+
+  function emptyTrash() {
+    if (!confirm('確定要清空回收桶嗎？清空後將無法還原。')) return;
+    trashedBooks = [];
+    persistTrash();
+    updateTrashBadge();
+    renderTrashList();
+    showToast('已清空回收桶');
+  }
+
+  function openTrashModal() {
+    renderTrashList();
+    document.getElementById('trashModal').classList.add('open');
+  }
+
+  function closeTrashModal() {
+    document.getElementById('trashModal').classList.remove('open');
+  }
+
+  function renderTrashList() {
+    const container = document.getElementById('trashListContainer');
+    const footer = document.getElementById('trashFooterActions');
+
+    if (trashedBooks.length === 0) {
+      container.innerHTML = `<div class="empty-state" style="padding:20px 8px;">回收桶目前是空的，沒有已刪除的書頁。</div>`;
+      footer.innerHTML = '';
+      return;
+    }
+
+    container.innerHTML = trashedBooks.map(b => `
+      <div class="trash-item">
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:700;font-size:0.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">《${escapeHtml(b.title)}》</div>
+          <div style="font-size:0.76rem;color:var(--sub);">刪除於 ${b.deletedAt || ''}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="btn-complete" style="padding:5px 10px;font-size:0.78rem;" onclick="restoreFromTrash('${b.id}')">♻️ 還原</button>
+          <button type="button" class="btn-danger" style="padding:5px 9px;font-size:0.78rem;" onclick="permanentDeleteFromTrash('${b.id}')">永久刪除</button>
+        </div>
+      </div>
+    `).join('');
+
+    footer.innerHTML = `<button type="button" class="btn-danger" onclick="emptyTrash()">清空回收桶</button>`;
+  }
+
+  // ===== 分享讀書心得功能 =====
   function buildSharePlainText(book) {
     const lines = [`📖 《${book.title}》${book.author ? ' — ' + book.author : ''}`];
     if (book.summary) lines.push(`\n💡 核心總結：\n${book.summary}`);
@@ -2262,6 +2434,7 @@
   function exportJSON() {
     const payload = {
       books,
+      trashedBooks,
       readingDates
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2282,11 +2455,13 @@
       try {
         const parsed = JSON.parse(e.target.result);
         const importedBooks = Array.isArray(parsed) ? parsed : (parsed.books || []);
+        const importedTrash = Array.isArray(parsed.trashedBooks) ? parsed.trashedBooks : [];
         const importedDates = Array.isArray(parsed.readingDates) ? parsed.readingDates : [];
 
         if (!Array.isArray(importedBooks)) throw new Error('格式不符');
         if (confirm(`讀取到 ${importedBooks.length} 頁書籍資料，確定要覆蓋目前的資料嗎？（按取消則改為合併匯入）`)) {
           books = importedBooks;
+          trashedBooks = importedTrash;
           if (importedDates.length > 0) readingDates = importedDates;
         } else {
           const existingIds = new Set(books.map(b => b.id));
@@ -2296,6 +2471,7 @@
           readingDates = Array.from(new Set([...readingDates, ...importedDates]));
         }
         persist();
+        persistTrash();
         persistReadingLog();
         renderAll();
         showToast('資料匯入成功');
@@ -2316,11 +2492,33 @@
       .replace(/"/g, '&quot;');
   }
 
-  function showToast(msg) {
+  function showToast(msg, undoCallback = null) {
     const el = document.getElementById('toast');
-    el.textContent = msg;
+    clearTimeout(toastTimer);
+    pendingUndoFn = undoCallback;
+
+    if (undoCallback) {
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" class="undo-pill-btn" onclick="triggerUndo()">↩ 復原</button>`;
+    } else {
+      el.textContent = msg;
+    }
+
     el.classList.add('show');
-    setTimeout(() => el.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('show');
+      pendingUndoFn = null;
+    }, undoCallback ? 5000 : 2600);
+  }
+
+  function triggerUndo() {
+    const el = document.getElementById('toast');
+    clearTimeout(toastTimer);
+    el.classList.remove('show');
+    if (typeof pendingUndoFn === 'function') {
+      const fn = pendingUndoFn;
+      pendingUndoFn = null;
+      fn();
+    }
   }
 
   init();
