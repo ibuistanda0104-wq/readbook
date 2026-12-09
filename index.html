@@ -271,7 +271,7 @@
       padding-bottom: 1px;
     }
 
-    /* 反白句子下方自動跳出的工具列（仿手機鍵盤快捷條手感） */
+    /* 反白句子下方自動跳出的工具列（含馬卡龍色筆 + 橡皮擦） */
     .floating-toolbar {
       position: fixed;
       z-index: 120;
@@ -340,7 +340,25 @@
     .ft-fmt-btn.bold { font-weight: 800; }
     .ft-fmt-btn.italic { font-style: italic; font-family: Georgia, serif; }
     .ft-fmt-btn.underline { border-bottom: 2px solid #D97B78; border-radius: 6px; }
-    .ft-fmt-btn.clear { color: var(--sub); font-size: 0.78rem; }
+
+    .ft-eraser-btn {
+      background: #FFFDF9;
+      border: 1px solid #E5C2BE;
+      color: var(--warn);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1.35;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .ft-eraser-btn:active {
+      background: #FDF2EE;
+    }
 
     .nb-rich-editor {
       width: 100%;
@@ -966,7 +984,7 @@
   </div>
 </header>
 
-<!-- 反白句子時自動出現在「句子下方」的工具列 -->
+<!-- 反白句子時自動出現在「句子下方」的工具列（含馬卡龍色筆 + 橡皮擦） -->
 <div id="floatingToolbar" class="floating-toolbar" onmousedown="event.preventDefault()" ontouchstart="event.stopPropagation()">
   <button type="button" class="ft-swatch yellow" title="奶油黃" onclick="applyHighlightToEditor(activeRichEditor, 'yellow')"></button>
   <button type="button" class="ft-swatch mint" title="薄荷綠" onclick="applyHighlightToEditor(activeRichEditor, 'mint')"></button>
@@ -979,7 +997,7 @@
   <button type="button" class="ft-fmt-btn italic" title="斜體" onclick="applyFormatToEditor(activeRichEditor, 'italic')">I</button>
   <button type="button" class="ft-fmt-btn underline" title="莓果紅底線" onclick="applyHighlightToEditor(activeRichEditor, 'line')">U</button>
   <span class="ft-divider"></span>
-  <button type="button" class="ft-fmt-btn clear" title="清除選取處樣式" onclick="clearSelectionInEditor(activeRichEditor)">✕</button>
+  <button type="button" class="ft-eraser-btn" title="橡皮擦：擦掉劃錯的螢光筆或粗斜體" onclick="eraseHighlightInEditor(activeRichEditor)">🧽 橡皮擦</button>
 </div>
 
 <div class="container">
@@ -1072,8 +1090,8 @@
       </div>
 
       <div class="nb-field">
-        <label class="nb-label">金句與重點摘錄 <span class="nb-label-sub">（反白句子後，工具列會出現在句子下方）</span></label>
-        <div id="fQuotes" class="nb-rich-editor" contenteditable="true" data-placeholder="在橫線上摘錄觸動你的句子，反白句子即可用馬卡龍螢光筆、粗體或斜體畫重點..." oninput="scheduleDraft()"></div>
+        <label class="nb-label">金句與重點摘錄 <span class="nb-label-sub">（反白句子跳出螢光筆與橡皮擦；點一下劃線處也能直接用橡皮擦修掉）</span></label>
+        <div id="fQuotes" class="nb-rich-editor" contenteditable="true" data-placeholder="在橫線上摘錄觸動你的句子，反白句子即可用馬卡龍螢光筆、粗斜體或橡皮擦修改..." oninput="scheduleDraft()"></div>
       </div>
 
       <div class="nb-field">
@@ -1084,7 +1102,7 @@
       </div>
 
       <div class="nb-field">
-        <label class="nb-label">個人反思 <span class="nb-label-sub">（反白句子後，工具列會出現在句子下方）</span></label>
+        <label class="nb-label">個人反思 <span class="nb-label-sub">（反白句子跳出螢光筆與橡皮擦）</span></label>
         <div id="fReflection" class="nb-rich-editor" contenteditable="true" data-placeholder="連結了你現階段的哪個生活場景或困惑？" oninput="scheduleDraft()"></div>
       </div>
 
@@ -1270,7 +1288,19 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // 反白後工具列自動出現在「句子下方」
+  function findFormattedAncestor(node, editorEl) {
+    let cur = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (cur && cur !== editorEl) {
+      const tag = cur.tagName ? cur.tagName.toLowerCase() : '';
+      if (['mark', 'u', 'strong', 'b', 'em', 'i'].includes(tag)) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  // 反白句子或點到已劃線文字時，工具列自動出現在「句子下方」
   function scheduleToolbarPosition() {
     clearTimeout(selectionTimer);
     selectionTimer = setTimeout(updateFloatingToolbar, 60);
@@ -1284,7 +1314,7 @@
     }
 
     const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !sel.toString().trim()) {
+    if (!sel || sel.rangeCount === 0) {
       hideFloatingToolbar();
       return;
     }
@@ -1302,9 +1332,18 @@
       return;
     }
 
+    const hasSelectedText = !sel.isCollapsed && sel.toString().trim().length > 0;
+    const formattedEl = findFormattedAncestor(range.commonAncestorContainer, activeRichEditor);
+
+    // 只有「反白選取文字」或「游標正好點在已劃重點的句子上」才顯示工具列
+    if (!hasSelectedText && !formattedEl) {
+      hideFloatingToolbar();
+      return;
+    }
+
     savedRange = range.cloneRange();
 
-    let rect = range.getBoundingClientRect();
+    let rect = hasSelectedText ? range.getBoundingClientRect() : formattedEl.getBoundingClientRect();
     if (!rect || (rect.width === 0 && rect.height === 0)) {
       const rects = range.getClientRects();
       if (rects && rects.length > 0) rect = rects[0];
@@ -1322,7 +1361,7 @@
     const halfW = tbRect.width / 2;
     const safeX = Math.max(halfW + 10, Math.min(window.innerWidth - halfW - 10, centerX));
 
-    // 優先出現在反白句子的「正下方」；只有在貼近畫面最底部時才改放到句子上方
+    // 出現在句子的正下方
     let topPos = rect.bottom + 12;
     if (topPos + tbRect.height > window.innerHeight - 16) {
       topPos = Math.max(64, rect.top - tbRect.height - 12);
@@ -1340,7 +1379,7 @@
   function restoreSavedRangeIfNeeded(editorEl) {
     if (!editorEl) return null;
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && !sel.isCollapsed && editorEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+    if (sel && sel.rangeCount > 0 && editorEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
       return sel.getRangeAt(0);
     }
     if (savedRange && editorEl.contains(savedRange.commonAncestorContainer)) {
@@ -1400,26 +1439,68 @@
     });
   }
 
-  function clearSelectionInEditor(editorEl) {
+  // ===== 橡皮擦功能：支援反白局部擦除，或游標點在劃線處整塊擦掉 =====
+  function eraseHighlightInEditor(editorEl) {
     if (!editorEl) return;
     const range = restoreSavedRangeIfNeeded(editorEl);
-    if (!range || range.collapsed) {
-      showToast('請先反白要清除樣式的文字');
+    if (!range) {
+      showToast('請反白或點選要擦掉的劃線文字');
       return;
     }
 
     const prevHtml = editorEl.innerHTML;
-    const plainText = range.toString();
-    range.deleteContents();
-    range.insertNode(document.createTextNode(plainText));
-    window.getSelection().removeAllRanges();
-    savedRange = null;
-    hideFloatingToolbar();
-    scheduleDraft();
-    showToast('已清除該段樣式', () => {
-      editorEl.innerHTML = prevHtml;
+
+    // 情境 A：使用者反白了一段文字 -> 只把反白那一段的螢光筆／粗斜體／紅線清掉，保留純文字
+    if (!range.collapsed && range.toString().trim().length > 0) {
+      // 如果反白範圍正好完全落在某個劃線標籤內，先展開整個外層標籤以免殘留空標籤
+      const outerFmt = findFormattedAncestor(range.commonAncestorContainer, editorEl);
+      if (outerFmt && outerFmt.textContent.trim() === range.toString().trim()) {
+        unwrapTopFormattedBlock(outerFmt, editorEl);
+      } else {
+        const plainText = range.toString();
+        range.deleteContents();
+        range.insertNode(document.createTextNode(plainText));
+      }
+      window.getSelection().removeAllRanges();
+      savedRange = null;
+      hideFloatingToolbar();
       scheduleDraft();
-    });
+      showToast('🧽 已擦除這段劃線重點', () => {
+        editorEl.innerHTML = prevHtml;
+        scheduleDraft();
+      });
+      return;
+    }
+
+    // 情境 B：使用者沒有反白，只是用游標點在劃線文字上 -> 自動把整塊劃線樣式擦乾淨
+    const formattedTarget = findFormattedAncestor(range.commonAncestorContainer, editorEl);
+    if (formattedTarget) {
+      unwrapTopFormattedBlock(formattedTarget, editorEl);
+      window.getSelection().removeAllRanges();
+      savedRange = null;
+      hideFloatingToolbar();
+      scheduleDraft();
+      showToast('🧽 已用橡皮擦清除整筆劃線', () => {
+        editorEl.innerHTML = prevHtml;
+        scheduleDraft();
+      });
+    } else {
+      showToast('請反白或點選已劃線的文字來擦除');
+    }
+  }
+
+  function unwrapTopFormattedBlock(el, editorEl) {
+    // 往上找到最外層的連續格式標籤（例如同時套了 mark + strong），一次全拆成純文字
+    let topEl = el;
+    while (
+      topEl.parentElement &&
+      topEl.parentElement !== editorEl &&
+      ['mark', 'u', 'strong', 'b', 'em', 'i'].includes(topEl.parentElement.tagName.toLowerCase())
+    ) {
+      topEl = topEl.parentElement;
+    }
+    const textNode = document.createTextNode(topEl.textContent);
+    topEl.replaceWith(textNode);
   }
 
   function renderAll() {
