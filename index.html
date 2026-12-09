@@ -44,7 +44,7 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      padding-bottom: 112px;
+      padding-bottom: 92px;
     }
 
     header {
@@ -271,72 +271,76 @@
       padding-bottom: 1px;
     }
 
-    /* 固定在畫面下方的畫重點工具列（書寫頁顯示） */
-    .bottom-pen-bar {
+    /* 反白句子下方自動跳出的工具列（仿手機鍵盤快捷條手感） */
+    .floating-toolbar {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 85;
+      z-index: 120;
       display: none;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 10px 12px;
-      background: rgba(46, 45, 42, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.18);
+      gap: 6px;
+      padding: 7px 11px;
+      background: #ECE9E2;
+      border: 1px solid #D5CFC4;
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(46, 45, 42, 0.18);
+      transform: translateX(-50%);
+      max-width: 95vw;
       flex-wrap: wrap;
+      justify-content: center;
     }
 
-    .bottom-pen-bar.open {
+    .floating-toolbar.open {
       display: flex;
     }
 
-    .bp-swatch {
+    .ft-swatch {
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      border: 1.5px solid rgba(46, 45, 42, 0.22);
       cursor: pointer;
       padding: 0;
       flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
-    .bp-swatch.yellow { background: var(--mac-yellow); }
-    .bp-swatch.mint { background: var(--mac-mint); }
-    .bp-swatch.peach { background: var(--mac-peach); }
-    .bp-swatch.sky { background: var(--mac-sky); }
-    .bp-swatch.lavender { background: var(--mac-lavender); }
-    .bp-swatch.apricot { background: var(--mac-apricot); }
+    .ft-swatch:active {
+      transform: scale(1.12);
+    }
 
-    .bp-divider {
+    .ft-swatch.yellow { background: var(--mac-yellow); }
+    .ft-swatch.mint { background: var(--mac-mint); }
+    .ft-swatch.peach { background: var(--mac-peach); }
+    .ft-swatch.sky { background: var(--mac-sky); }
+    .ft-swatch.lavender { background: var(--mac-lavender); }
+    .ft-swatch.apricot { background: var(--mac-apricot); }
+
+    .ft-divider {
       width: 1px;
-      height: 18px;
-      background: rgba(255, 255, 255, 0.22);
-      margin: 0 2px;
+      height: 16px;
+      background: #CFC9BE;
+      margin: 0 1px;
     }
 
-    .bp-fmt-btn {
-      background: transparent;
-      border: none;
-      color: #FFFDF9;
-      font-size: 0.9rem;
-      padding: 3px 8px;
-      border-radius: 6px;
+    .ft-fmt-btn {
+      background: var(--paper);
+      border: 1px solid #DCD6CA;
+      color: var(--text);
+      font-size: 0.86rem;
+      padding: 2px 8px;
+      border-radius: 8px;
       cursor: pointer;
-      line-height: 1.3;
+      line-height: 1.35;
     }
 
-    .bp-fmt-btn:active {
-      background: rgba(255, 255, 255, 0.18);
+    .ft-fmt-btn:active {
+      background: var(--accent-light);
     }
 
-    .bp-fmt-btn.bold { font-weight: 800; }
-    .bp-fmt-btn.italic { font-style: italic; font-family: Georgia, serif; }
-    .bp-fmt-btn.underline { border-bottom: 2px solid #F29B96; border-radius: 2px; padding-bottom: 0; }
-    .bp-fmt-btn.clear { color: #CFCBC2; font-size: 0.82rem; }
+    .ft-fmt-btn.bold { font-weight: 800; }
+    .ft-fmt-btn.italic { font-style: italic; font-family: Georgia, serif; }
+    .ft-fmt-btn.underline { border-bottom: 2px solid #D97B78; border-radius: 6px; }
+    .ft-fmt-btn.clear { color: var(--sub); font-size: 0.78rem; }
 
     .nb-rich-editor {
       width: 100%;
@@ -962,20 +966,20 @@
   </div>
 </header>
 
-<!-- 固定在畫面下方的畫重點與粗斜體工具列 -->
-<div id="bottomPenBar" class="bottom-pen-bar" onmousedown="event.preventDefault()" ontouchstart="event.stopPropagation()">
-  <button type="button" class="bp-swatch yellow" title="奶油黃" onclick="applyBottomHighlight('yellow')"></button>
-  <button type="button" class="bp-swatch mint" title="薄荷綠" onclick="applyBottomHighlight('mint')"></button>
-  <button type="button" class="bp-swatch peach" title="蜜桃粉" onclick="applyBottomHighlight('peach')"></button>
-  <button type="button" class="bp-swatch sky" title="天空藍" onclick="applyBottomHighlight('sky')"></button>
-  <button type="button" class="bp-swatch lavender" title="薰衣草" onclick="applyBottomHighlight('lavender')"></button>
-  <button type="button" class="bp-swatch apricot" title="杏桃橘" onclick="applyBottomHighlight('apricot')"></button>
-  <span class="bp-divider"></span>
-  <button type="button" class="bp-fmt-btn bold" title="粗體" onclick="applyBottomFormat('bold')">B</button>
-  <button type="button" class="bp-fmt-btn italic" title="斜體" onclick="applyBottomFormat('italic')">I</button>
-  <button type="button" class="bp-fmt-btn underline" title="莓果紅底線" onclick="applyBottomHighlight('line')">U</button>
-  <span class="bp-divider"></span>
-  <button type="button" class="bp-fmt-btn clear" title="清除反白處樣式" onclick="clearBottomSelectionFormat()">✕</button>
+<!-- 反白句子時自動出現在「句子下方」的工具列 -->
+<div id="floatingToolbar" class="floating-toolbar" onmousedown="event.preventDefault()" ontouchstart="event.stopPropagation()">
+  <button type="button" class="ft-swatch yellow" title="奶油黃" onclick="applyHighlightToEditor(activeRichEditor, 'yellow')"></button>
+  <button type="button" class="ft-swatch mint" title="薄荷綠" onclick="applyHighlightToEditor(activeRichEditor, 'mint')"></button>
+  <button type="button" class="ft-swatch peach" title="蜜桃粉" onclick="applyHighlightToEditor(activeRichEditor, 'peach')"></button>
+  <button type="button" class="ft-swatch sky" title="天空藍" onclick="applyHighlightToEditor(activeRichEditor, 'sky')"></button>
+  <button type="button" class="ft-swatch lavender" title="薰衣草" onclick="applyHighlightToEditor(activeRichEditor, 'lavender')"></button>
+  <button type="button" class="ft-swatch apricot" title="杏桃橘" onclick="applyHighlightToEditor(activeRichEditor, 'apricot')"></button>
+  <span class="ft-divider"></span>
+  <button type="button" class="ft-fmt-btn bold" title="粗體" onclick="applyFormatToEditor(activeRichEditor, 'bold')">B</button>
+  <button type="button" class="ft-fmt-btn italic" title="斜體" onclick="applyFormatToEditor(activeRichEditor, 'italic')">I</button>
+  <button type="button" class="ft-fmt-btn underline" title="莓果紅底線" onclick="applyHighlightToEditor(activeRichEditor, 'line')">U</button>
+  <span class="ft-divider"></span>
+  <button type="button" class="ft-fmt-btn clear" title="清除選取處樣式" onclick="clearSelectionInEditor(activeRichEditor)">✕</button>
 </div>
 
 <div class="container">
@@ -1068,8 +1072,8 @@
       </div>
 
       <div class="nb-field">
-        <label class="nb-label">金句與重點摘錄 <span class="nb-label-sub">（反白句子後點下方工具列畫重點）</span></label>
-        <div id="fQuotes" class="nb-rich-editor" contenteditable="true" data-placeholder="在橫線上摘錄觸動你的句子，反白句子即可用下方馬卡龍螢光筆、粗體或斜體畫重點..." oninput="scheduleDraft()"></div>
+        <label class="nb-label">金句與重點摘錄 <span class="nb-label-sub">（反白句子後，工具列會出現在句子下方）</span></label>
+        <div id="fQuotes" class="nb-rich-editor" contenteditable="true" data-placeholder="在橫線上摘錄觸動你的句子，反白句子即可用馬卡龍螢光筆、粗體或斜體畫重點..." oninput="scheduleDraft()"></div>
       </div>
 
       <div class="nb-field">
@@ -1080,7 +1084,7 @@
       </div>
 
       <div class="nb-field">
-        <label class="nb-label">個人反思 <span class="nb-label-sub">（反白句子後點下方工具列畫重點）</span></label>
+        <label class="nb-label">個人反思 <span class="nb-label-sub">（反白句子後，工具列會出現在句子下方）</span></label>
         <div id="fReflection" class="nb-rich-editor" contenteditable="true" data-placeholder="連結了你現階段的哪個生活場景或困惑？" oninput="scheduleDraft()"></div>
       </div>
 
@@ -1178,6 +1182,7 @@
   let currentDetailId = null;
   let draftTimer = null;
   let toastTimer = null;
+  let selectionTimer = null;
   let pendingUndoFn = null;
   let editorPhotos = [];
   let editorStarred = false;
@@ -1212,9 +1217,6 @@
 
     ['fQuotes', 'fReflection'].forEach(id => {
       const el = document.getElementById(id);
-      el.addEventListener('focus', () => {
-        activeRichEditor = el;
-      });
       el.addEventListener('paste', function(e) {
         e.preventDefault();
         const text = (e.clipboardData || window.clipboardData).getData('text/plain');
@@ -1222,7 +1224,12 @@
       });
     });
 
-    document.addEventListener('selectionchange', captureSelectionRange);
+    document.addEventListener('selectionchange', scheduleToolbarPosition);
+    document.addEventListener('mouseup', scheduleToolbarPosition);
+    document.addEventListener('touchend', scheduleToolbarPosition, { passive: true });
+    window.addEventListener('scroll', hideFloatingToolbar, { passive: true });
+    window.addEventListener('resize', hideFloatingToolbar);
+
     renderAll();
   }
 
@@ -1246,15 +1253,8 @@
     } catch (e) {}
   }
 
-  function updateBottomPenBarVisibility() {
-    const editorActive = document.getElementById('editorView').classList.contains('active');
-    const bar = document.getElementById('bottomPenBar');
-    if (bar) {
-      bar.classList.toggle('open', editorActive);
-    }
-  }
-
   function switchView(viewId) {
+    hideFloatingToolbar();
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById(viewId).classList.add('active');
 
@@ -1267,24 +1267,74 @@
       fab.style.display = 'none';
       listActions.style.display = 'none';
     }
-    updateBottomPenBarVisibility();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function captureSelectionRange() {
+  // 反白後工具列自動出現在「句子下方」
+  function scheduleToolbarPosition() {
+    clearTimeout(selectionTimer);
+    selectionTimer = setTimeout(updateFloatingToolbar, 60);
+  }
+
+  function updateFloatingToolbar() {
+    const editorView = document.getElementById('editorView');
+    if (!editorView.classList.contains('active')) {
+      hideFloatingToolbar();
+      return;
+    }
+
     const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !sel.toString().trim()) {
+      hideFloatingToolbar();
+      return;
+    }
+
     const range = sel.getRangeAt(0);
     const quotesEl = document.getElementById('fQuotes');
     const reflEl = document.getElementById('fReflection');
 
-    if (quotesEl && quotesEl.contains(range.commonAncestorContainer)) {
+    if (quotesEl.contains(range.commonAncestorContainer)) {
       activeRichEditor = quotesEl;
-      savedRange = range.cloneRange();
-    } else if (reflEl && reflEl.contains(range.commonAncestorContainer)) {
+    } else if (reflEl.contains(range.commonAncestorContainer)) {
       activeRichEditor = reflEl;
-      savedRange = range.cloneRange();
+    } else {
+      hideFloatingToolbar();
+      return;
     }
+
+    savedRange = range.cloneRange();
+
+    let rect = range.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) {
+      const rects = range.getClientRects();
+      if (rects && rects.length > 0) rect = rects[0];
+    }
+    if (!rect || (rect.width === 0 && rect.height === 0)) {
+      hideFloatingToolbar();
+      return;
+    }
+
+    const toolbar = document.getElementById('floatingToolbar');
+    toolbar.classList.add('open');
+
+    const tbRect = toolbar.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const halfW = tbRect.width / 2;
+    const safeX = Math.max(halfW + 10, Math.min(window.innerWidth - halfW - 10, centerX));
+
+    // 優先出現在反白句子的「正下方」；只有在貼近畫面最底部時才改放到句子上方
+    let topPos = rect.bottom + 12;
+    if (topPos + tbRect.height > window.innerHeight - 16) {
+      topPos = Math.max(64, rect.top - tbRect.height - 12);
+    }
+
+    toolbar.style.left = `${safeX}px`;
+    toolbar.style.top = `${topPos}px`;
+  }
+
+  function hideFloatingToolbar() {
+    const toolbar = document.getElementById('floatingToolbar');
+    if (toolbar) toolbar.classList.remove('open');
   }
 
   function restoreSavedRangeIfNeeded(editorEl) {
@@ -1301,11 +1351,11 @@
     return null;
   }
 
-  function applyBottomHighlight(styleType) {
-    const editorEl = activeRichEditor || document.getElementById('fQuotes');
+  function applyHighlightToEditor(editorEl, styleType) {
+    if (!editorEl) return;
     const range = restoreSavedRangeIfNeeded(editorEl);
     if (!range || range.collapsed) {
-      showToast('請先反白一段文字，再點下方色筆畫重點');
+      showToast('請先反白一段文字再畫重點');
       return;
     }
 
@@ -1322,6 +1372,7 @@
       range.insertNode(wrapper);
       window.getSelection().removeAllRanges();
       savedRange = null;
+      hideFloatingToolbar();
       scheduleDraft();
       showToast('已畫上重點！', () => {
         editorEl.innerHTML = prevHtml;
@@ -1332,11 +1383,11 @@
     }
   }
 
-  function applyBottomFormat(cmd) {
-    const editorEl = activeRichEditor || document.getElementById('fQuotes');
+  function applyFormatToEditor(editorEl, cmd) {
+    if (!editorEl) return;
     const range = restoreSavedRangeIfNeeded(editorEl);
     if (!range || range.collapsed) {
-      showToast('請先反白一段文字，再點下方 B 或 I');
+      showToast('請先反白一段文字再設定粗體或斜體');
       return;
     }
 
@@ -1349,8 +1400,8 @@
     });
   }
 
-  function clearBottomSelectionFormat() {
-    const editorEl = activeRichEditor || document.getElementById('fQuotes');
+  function clearSelectionInEditor(editorEl) {
+    if (!editorEl) return;
     const range = restoreSavedRangeIfNeeded(editorEl);
     if (!range || range.collapsed) {
       showToast('請先反白要清除樣式的文字');
@@ -1363,6 +1414,7 @@
     range.insertNode(document.createTextNode(plainText));
     window.getSelection().removeAllRanges();
     savedRange = null;
+    hideFloatingToolbar();
     scheduleDraft();
     showToast('已清除該段樣式', () => {
       editorEl.innerHTML = prevHtml;
@@ -1805,8 +1857,6 @@
     switchView('editorView');
     const builder = document.getElementById('actionBuilders');
     builder.innerHTML = '';
-    savedRange = null;
-    activeRichEditor = document.getElementById('fQuotes');
 
     const todayStr = getTodayStr().replace(/-/g, '/');
 
@@ -1875,6 +1925,7 @@
   }
 
   function cancelEditor() {
+    hideFloatingToolbar();
     const editId = document.getElementById('editBookId').value;
     if (editId && currentDetailId === editId) {
       switchView('detailView');
@@ -1949,6 +2000,7 @@
   }
 
   function saveBook() {
+    hideFloatingToolbar();
     const title = document.getElementById('fTitle').value.trim();
     if (!title) {
       showToast('請先寫下書名再按完成');
