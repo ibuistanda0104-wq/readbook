@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#F4F1EA" />
-  <title>讀行筆記｜閱讀與實踐追蹤</title>
+  <title>讀行筆記｜多頁式閱讀與實踐筆記本</title>
   <style>
     :root {
       --bg: #F4F1EA;
@@ -44,7 +44,7 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      padding-bottom: 92px;
+      padding-bottom: 94px;
     }
 
     header {
@@ -98,6 +98,7 @@
       padding: 16px;
     }
 
+    /* 鼓勵讀書橫幅卡片 */
     .encourage-card {
       background: linear-gradient(135deg, #3D5A45 0%, #52735B 100%);
       color: #FFFDF9;
@@ -155,6 +156,7 @@
       margin-top: 4px;
     }
 
+    /* 統計小儀表板 */
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -356,10 +358,6 @@
       gap: 3px;
     }
 
-    .ft-eraser-btn:active {
-      background: #FDF2EE;
-    }
-
     .nb-rich-editor {
       width: 100%;
       min-height: 96px;
@@ -493,17 +491,21 @@
       border-color: var(--accent);
     }
 
-    .book-card {
+    /* 筆記本卡片（代表一本書） */
+    .notebook-card {
       cursor: pointer;
+      position: relative;
+      border-left: 5px solid var(--accent);
       transition: transform 0.1s ease;
     }
 
-    .book-card.pinned {
+    .notebook-card.pinned {
       border-color: #E5CFA3;
+      border-left: 5px solid var(--star);
       background: linear-gradient(to bottom, #FFFDF7, #FFFDF9);
     }
 
-    .book-card:active {
+    .notebook-card:active {
       transform: scale(0.995);
     }
 
@@ -535,7 +537,7 @@
     }
 
     .book-title {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 700;
       margin: 0;
     }
@@ -564,6 +566,43 @@
       margin-top: 8px;
     }
 
+    /* 筆記本封面資訊卡 */
+    .notebook-cover-banner {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    /* 筆記本內的單頁列表卡片 */
+    .page-preview-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    }
+
+    .page-preview-card:active {
+      background: #FAF8F2;
+    }
+
+    .page-num-pill {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
     .fab {
       position: fixed;
       right: 20px;
@@ -588,6 +627,7 @@
       display: block;
     }
 
+    /* 橫線筆記本紙頁樣式 */
     .notebook-sheet {
       position: relative;
       background-color: var(--paper);
@@ -645,6 +685,14 @@
       margin-bottom: 18px;
     }
 
+    .nb-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
     .nb-label {
       display: block;
       font-size: 0.82rem;
@@ -674,7 +722,7 @@
     }
 
     .nb-input.title-input {
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 700;
       height: 38px;
       line-height: 36px;
@@ -975,7 +1023,7 @@
 <body>
 
 <header>
-  <h1 onclick="switchView('listView')" style="cursor:pointer;">讀行筆記</h1>
+  <h1 onclick="goHome()" style="cursor:pointer;">讀行筆記</h1>
   <div class="header-actions" id="listHeaderActions">
     <button class="icon-btn" id="trashHeaderBtn" onclick="openTrashModal()">🗑️ 回收桶</button>
     <button class="icon-btn" onclick="exportJSON()">匯出備份</button>
@@ -1002,6 +1050,7 @@
 
 <div class="container">
 
+  <!-- 1. 首頁：書櫃總覽（所有筆記本列表） -->
   <div id="listView" class="view active">
     <div class="encourage-card">
       <div class="encourage-top">
@@ -1014,8 +1063,12 @@
 
     <div class="stats-bar">
       <div class="stat-item">
-        <div class="stat-num" id="statBooks">0</div>
-        <div class="stat-label">收錄書頁</div>
+        <div class="stat-num" id="statNotebooks">0</div>
+        <div class="stat-label">筆記本數</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statTotalPages">0</div>
+        <div class="stat-label">累計書頁</div>
       </div>
       <div class="stat-item">
         <div class="stat-num" id="statExecutions">0</div>
@@ -1024,10 +1077,6 @@
       <div class="stat-item">
         <div class="stat-num" id="statHabitsToday">0/0</div>
         <div class="stat-label">今日習慣</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num" id="statStarred">0</div>
-        <div class="stat-label">星號精選</div>
       </div>
     </div>
 
@@ -1047,51 +1096,109 @@
       <div id="globalActionsList"></div>
     </div>
 
-    <input type="text" id="searchInput" class="search-bar" placeholder="搜尋書名、畫線重點、心得或實踐行動..." oninput="renderBooks()" />
+    <input type="text" id="searchInput" class="search-bar" placeholder="搜尋筆記本書名、作者、各頁金句或實踐行動..." oninput="renderNotebooks()" />
     <div class="tag-row" id="tagFilterRow"></div>
 
-    <div id="booksList"></div>
+    <div id="notebooksList"></div>
   </div>
 
-  <!-- 筆記本書寫頁 -->
-  <div id="editorView" class="view">
+  <!-- 2. 單本筆記本總覽頁（顯示封面資訊 + 這本書裡的所有筆記頁面） -->
+  <div id="notebookDetailView" class="view">
     <div class="notebook-topbar">
-      <button class="btn-secondary" onclick="cancelEditor()">← 返回</button>
-      <span id="draftStatus" class="draft-hint"></span>
-      <button class="btn-complete" onclick="saveBook()">完成</button>
+      <button class="btn-secondary" onclick="goHome()">← 所有筆記本</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="openNotebookCoverEditor(currentNotebookId)">✏️ 編輯書本資料</button>
+        <button class="btn-danger" onclick="deleteCurrentNotebook()">刪除整本</button>
+      </div>
+    </div>
+
+    <div class="notebook-cover-banner" id="notebookCoverContent"></div>
+
+    <div class="section-title" style="margin-top:6px;">
+      <span id="notebookPagesCountTitle">筆記頁面（共 0 頁）</span>
+      <button type="button" class="btn-complete" onclick="openPageEditor(currentNotebookId, null)">+ 新增這一頁</button>
+    </div>
+
+    <div id="notebookPagesList"></div>
+  </div>
+
+  <!-- 3. 新增 / 編輯「筆記本封面」（書名、作者、標籤、總結） -->
+  <div id="notebookCoverEditorView" class="view">
+    <div class="notebook-topbar">
+      <button class="btn-secondary" onclick="cancelNotebookCoverEditor()">← 返回</button>
+      <span style="font-size:0.84rem;font-weight:700;color:var(--accent);" id="nbCoverFormTitle">建立新筆記本</span>
+      <button class="btn-complete" onclick="saveNotebookCover()">儲存</button>
     </div>
 
     <div class="notebook-sheet">
       <div class="notebook-date-row">
-        <span class="notebook-date" id="pageDateLabel"></span>
-        <button type="button" class="star-btn" id="editorStarBtn" title="設為星號置頂精選" onclick="toggleEditorStar()">☆</button>
+        <span class="notebook-date">筆記本封面資訊（同一本書的所有頁面會集中在此）</span>
+        <button type="button" class="star-btn" id="nbEditorStarBtn" title="設為星號置頂精選" onclick="toggleNbEditorStar()">☆</button>
       </div>
-      <input type="hidden" id="editBookId" />
+      <input type="hidden" id="editNotebookId" />
 
       <div class="nb-field">
-        <label class="nb-label">書名</label>
-        <input type="text" id="fTitle" class="nb-input title-input" placeholder="寫下這本書的書名..." oninput="scheduleDraft()" />
+        <label class="nb-label">書名 *</label>
+        <input type="text" id="nbTitle" class="nb-input title-input" placeholder="寫下這本筆記本的書名..." />
       </div>
 
       <div class="nb-field" style="display:flex;gap:12px;">
         <div style="flex:1;">
           <label class="nb-label">作者</label>
-          <input type="text" id="fAuthor" class="nb-input" placeholder="作者姓名" oninput="scheduleDraft()" />
+          <input type="text" id="nbAuthor" class="nb-input" placeholder="作者姓名" />
         </div>
         <div style="flex:1;">
-          <label class="nb-label">標籤</label>
-          <input type="text" id="fTags" class="nb-input" placeholder="例如：習慣 心理學" oninput="scheduleDraft()" />
+          <label class="nb-label">分類標籤</label>
+          <input type="text" id="nbTags" class="nb-input" placeholder="例如：習慣 心理學" />
         </div>
       </div>
 
       <div class="nb-field">
-        <label class="nb-label">一句話核心總結</label>
-        <input type="text" id="fSummary" class="nb-input" placeholder="這本書最核心的觀點是什麼？" oninput="scheduleDraft()" />
+        <label class="nb-label">全書核心總結（選填，讀完後可隨時回來補寫）</label>
+        <input type="text" id="nbSummary" class="nb-input" placeholder="這本書帶給你最核心的啟發是什麼？" />
+      </div>
+
+      <button type="button" class="btn-complete-full" id="nbCoverSubmitBtn" onclick="saveNotebookCover()">建立筆記本並開始寫第一頁</button>
+    </div>
+  </div>
+
+  <!-- 4. 新增 / 編輯「筆記本內的單一頁面」（金句、剪貼照片、反思、單次/每日行動、實踐後記） -->
+  <div id="pageEditorView" class="view">
+    <div class="notebook-topbar">
+      <button class="btn-secondary" onclick="cancelPageEditor()">← 返回</button>
+      <span id="draftStatus" class="draft-hint"></span>
+      <button class="btn-complete" onclick="savePage()">完成</button>
+    </div>
+
+    <div class="notebook-sheet">
+      <div class="notebook-date-row">
+        <span class="notebook-date" id="pageEditorHeaderLabel"></span>
+        <button type="button" class="icon-btn" style="padding:2px 8px;font-size:0.74rem;" onclick="undoLastFieldSnapshot()">↩ 復原上一步</button>
+      </div>
+      <input type="hidden" id="editPageNotebookId" />
+      <input type="hidden" id="editPageId" />
+
+      <!-- 若是直接從首頁按「寫新頁面」，可選擇要放進哪本既有筆記本或直接新建一本 -->
+      <div class="nb-field" id="targetNotebookSelectorGroup" style="display:none;">
+        <label class="nb-label">收錄至哪本筆記本 *</label>
+        <select id="targetNotebookSelect" class="nb-input" style="height:38px;cursor:pointer;" onchange="handleTargetNotebookSelectChange()"></select>
+        <div id="inlineNewNotebookFields" style="display:none;margin-top:10px;padding:10px 12px;background:rgba(235,240,236,0.55);border-radius:10px;">
+          <input type="text" id="inlineNewNbTitle" class="nb-input title-input" placeholder="輸入新筆記本的書名..." />
+          <div style="display:flex;gap:10px;margin-top:6px;">
+            <input type="text" id="inlineNewNbAuthor" class="nb-input" placeholder="作者（選填）" />
+            <input type="text" id="inlineNewNbTags" class="nb-input" placeholder="標籤（如：習慣 成長）" />
+          </div>
+        </div>
       </div>
 
       <div class="nb-field">
-        <label class="nb-label">金句與重點摘錄 <span class="nb-label-sub">（反白句子跳出螢光筆與橡皮擦；點一下劃線處也能直接用橡皮擦修掉）</span></label>
-        <div id="fQuotes" class="nb-rich-editor" contenteditable="true" data-placeholder="在橫線上摘錄觸動你的句子，反白句子即可用馬卡龍螢光筆、粗斜體或橡皮擦修改..." oninput="scheduleDraft()"></div>
+        <label class="nb-label">本頁標題 / 章節（選填）</label>
+        <input type="text" id="fPageTitle" class="nb-input" placeholder="例如：第 1 章 習慣的複利效應、2026/12/14 閱讀隨筆..." oninput="scheduleDraft()" />
+      </div>
+
+      <div class="nb-field">
+        <label class="nb-label">金句與重點摘錄 <span class="nb-label-sub">（反白句子在下方跳出螢光筆與橡皮擦）</span></label>
+        <div id="fQuotes" class="nb-rich-editor" contenteditable="true" data-placeholder="在橫線上摘錄觸動你的句子，反白句子即可用馬卡龍螢光筆、粗斜體或橡皮擦修改..." oninput="onRichInput()"></div>
       </div>
 
       <div class="nb-field">
@@ -1102,12 +1209,12 @@
       </div>
 
       <div class="nb-field">
-        <label class="nb-label">個人反思 <span class="nb-label-sub">（反白句子跳出螢光筆與橡皮擦）</span></label>
-        <div id="fReflection" class="nb-rich-editor" contenteditable="true" data-placeholder="連結了你現階段的哪個生活場景或困惑？" oninput="scheduleDraft()"></div>
+        <label class="nb-label">個人反思 <span class="nb-label-sub">（反白句子可畫重點與擦除）</span></label>
+        <div id="fReflection" class="nb-rich-editor" contenteditable="true" data-placeholder="連結了你現階段的哪個生活場景或困惑？" oninput="onRichInput()"></div>
       </div>
 
       <div class="nb-field">
-        <label class="nb-label">讀後微行動</label>
+        <label class="nb-label">讀後微行動（單次任務／每日習慣）</label>
         <div id="actionBuilders"></div>
         <button type="button" class="btn-secondary" style="margin-top:4px;" onclick="addActionRow()">+ 增加一項微行動</button>
       </div>
@@ -1117,28 +1224,30 @@
         <textarea id="fReviewNote" class="nb-textarea" placeholder="執行一段時間後，回來寫下實際效果..." oninput="scheduleDraft()"></textarea>
       </div>
 
-      <button type="button" class="btn-complete-full" onclick="saveBook()">完成並存入筆記本</button>
+      <button type="button" class="btn-complete-full" onclick="savePage()">完成並收錄進筆記本</button>
     </div>
   </div>
 
-  <div id="detailView" class="view">
+  <!-- 5. 單頁詳情閱讀視圖 -->
+  <div id="pageDetailView" class="view">
     <div class="notebook-topbar">
-      <button class="btn-secondary" onclick="switchView('listView')">← 書頁列表</button>
+      <button class="btn-secondary" onclick="openNotebookDetail(currentNotebookId)">← 回到筆記本目錄</button>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn-complete" onclick="openShareModal()">📤 分享心得</button>
-        <button class="btn-secondary" onclick="editCurrentBook()">修改</button>
-        <button class="btn-danger" onclick="deleteCurrentBook()">刪除</button>
+        <button class="btn-complete" onclick="openShareModal()">📤 分享這頁</button>
+        <button class="btn-secondary" onclick="editCurrentPage()">修改</button>
+        <button class="btn-danger" onclick="deleteCurrentPage()">刪除這頁</button>
       </div>
     </div>
-    <div class="notebook-sheet" id="detailContent"></div>
+    <div class="notebook-sheet" id="pageDetailContent"></div>
   </div>
 
 </div>
 
+<!-- 回收桶（可救回誤刪的整本筆記本或單一書頁） -->
 <div class="share-sheet-overlay" id="trashModal" onclick="if(event.target===this) closeTrashModal()">
   <div class="share-dialog">
     <div class="share-dialog-top">
-      <strong style="color:var(--accent);font-size:0.96rem;">🗑️ 回收桶（可救回誤刪的書頁）</strong>
+      <strong style="color:var(--accent);font-size:0.96rem;">🗑️ 回收桶（可救回誤刪的筆記本或書頁）</strong>
       <button type="button" class="icon-btn" onclick="closeTrashModal()">✕</button>
     </div>
     <div id="trashListContainer"></div>
@@ -1146,6 +1255,7 @@
   </div>
 </div>
 
+<!-- 分享讀書心得預覽與操作面板 -->
 <div class="share-sheet-overlay" id="shareModal" onclick="if(event.target===this) closeShareModal()">
   <div class="share-dialog">
     <div class="share-dialog-top">
@@ -1157,23 +1267,28 @@
       <button type="button" class="btn-complete" onclick="shareCardImage()">🖼️ 分享圖卡給朋友</button>
       <button type="button" class="btn-secondary" onclick="downloadShareCard()">⬇️ 下載圖卡圖片</button>
       <button type="button" class="btn-secondary" onclick="sharePlainText()">💬 傳送文字心得</button>
-      <button type="button" class="btn-secondary" onclick="copyBookSummary()">📋 複製純文字</button>
+      <button type="button" class="btn-secondary" onclick="copyPageSummary()">📋 複製純文字</button>
     </div>
   </div>
 </div>
 
+<!-- 全螢幕看圖燈箱 -->
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
   <img id="lightboxImg" src="" alt="書頁照片預覽" />
 </div>
 
-<button class="fab" id="fabBtn" onclick="openEditor()">+ 寫新的一頁</button>
+<button class="fab" id="fabBtn" onclick="handleFabClick()">+ 寫新的頁面</button>
 <div class="toast" id="toast"></div>
 
 <script>
-  const STORAGE_KEY = 'read_action_books_v1';
-  const TRASH_KEY = 'read_action_trash_v1';
-  const DRAFT_KEY = 'read_action_draft_v1';
-  const READING_LOG_KEY = 'read_action_reading_dates_v1';
+  // ===== IndexedDB 無限容量儲存引擎（自動相容並遷移舊版 localStorage 資料） =====
+  const DB_NAME = 'ReadActionNotebookDB';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'appState';
+  const LEGACY_BOOKS_KEY = 'read_action_books_v1';
+  const LEGACY_TRASH_KEY = 'read_action_trash_v1';
+  const LEGACY_DATES_KEY = 'read_action_reading_dates_v1';
+  const DRAFT_KEY = 'read_action_page_draft_v2';
 
   const ALLOWED_HIGHLIGHTS = [
     'hl-yellow',
@@ -1189,24 +1304,30 @@
     '讀過並做到的那一件小事，遠勝過讀完十本書卻停在原地。',
     '不必一次讀完一整章，今天吸收了一句話就已經很棒了。',
     '書本是安靜的朋友，每一次翻閱都在幫你把思緒整理得更清晰。',
-    '你寫下的每一行筆記與實踐，都是送給未來自己的禮物。',
+    '一頁一頁累積起來的思考與行動，會慢慢長成你想要的人生。',
     '慢一點沒關係，重要的是你一直在往前走、一直在踐行。'
   ];
 
-  let books = [];
-  let trashedBooks = [];
+  let dbInstance = null;
+  let notebooks = []; // 每本筆記本：{ id, title, author, tags, summary, starred, updatedAt, pages: [ { id, pageTitle, quotes, quotesHtml, reflection, reflectionHtml, photos, actions, reviewNote, createdAt, updatedAt } ] }
+  let trashItems = []; // { type: 'notebook' | 'page', deletedAt, notebook, page, parentNotebookId, parentNotebookTitle }
   let readingDates = [];
+
   let selectedTag = '全部';
-  let currentDetailId = null;
+  let currentNotebookId = null;
+  let currentPageId = null;
   let draftTimer = null;
   let toastTimer = null;
   let selectionTimer = null;
+  let snapshotTimer = null;
   let pendingUndoFn = null;
+
   let editorPhotos = [];
-  let editorStarred = false;
+  let nbEditorStarred = false;
   let currentShareDataUrl = '';
   let activeRichEditor = null;
   let savedRange = null;
+  let fieldUndoStack = [];
 
   function getTodayStr() {
     const d = new Date();
@@ -1218,19 +1339,136 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function init() {
+  function openDatabase() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error('No IndexedDB'));
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = function(e) {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = function(e) {
+        dbInstance = e.target.result;
+        resolve(dbInstance);
+      };
+      req.onerror = function(e) {
+        reject(e.target.error);
+      };
+    });
+  }
+
+  function idbGet(key) {
+    return new Promise((resolve) => {
+      if (!dbInstance) {
+        resolve(null);
+        return;
+      }
+      try {
+        const tx = dbInstance.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.get(key);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  function idbSet(key, val) {
+    return new Promise((resolve) => {
+      if (!dbInstance) {
+        resolve(false);
+        return;
+      }
+      try {
+        const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        store.put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  }
+
+  // 將舊版單頁書籍資料自動無痛升級為「筆記本 + 第一頁」結構
+  function migrateLegacyBooksToNotebooks(legacyList) {
+    if (!Array.isArray(legacyList)) return [];
+    return legacyList.map(old => {
+      if (Array.isArray(old.pages)) return old;
+      const hasContent = (old.quotes || old.quotesHtml || old.reflection || old.reflectionHtml || (old.photos && old.photos.length) || (old.actions && old.actions.length) || old.reviewNote);
+      const pages = hasContent ? [{
+        id: 'page_' + (old.id || Date.now()) + '_1',
+        pageTitle: '第 1 頁筆記',
+        quotes: old.quotes || '',
+        quotesHtml: old.quotesHtml || '',
+        reflection: old.reflection || '',
+        reflectionHtml: old.reflectionHtml || '',
+        photos: Array.isArray(old.photos) ? old.photos : [],
+        actions: Array.isArray(old.actions) ? old.actions : [],
+        reviewNote: old.reviewNote || '',
+        createdAt: old.updatedAt || getTodayStr(),
+        updatedAt: old.updatedAt || getTodayStr()
+      }] : [];
+
+      return {
+        id: old.id || ('nb_' + Date.now() + Math.random().toString(16).slice(2, 6)),
+        title: old.title || '未命名筆記本',
+        author: old.author || '',
+        tags: Array.isArray(old.tags) ? old.tags : [],
+        summary: old.summary || '',
+        starred: Boolean(old.starred),
+        updatedAt: old.updatedAt || getTodayStr(),
+        pages
+      };
+    });
+  }
+
+  async function init() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      books = raw ? JSON.parse(raw) : [];
-      const trashRaw = localStorage.getItem(TRASH_KEY);
-      trashedBooks = trashRaw ? JSON.parse(trashRaw) : [];
-      const logRaw = localStorage.getItem(READING_LOG_KEY);
-      readingDates = logRaw ? JSON.parse(logRaw) : [];
-    } catch (e) {
-      books = [];
-      trashedBooks = [];
-      readingDates = [];
-      showToast('讀取本地資料異常');
+      await openDatabase();
+    } catch (e) {}
+
+    const savedNotebooks = await idbGet('notebooks');
+    const savedTrash = await idbGet('trashItems');
+    const savedDates = await idbGet('readingDates');
+
+    if (Array.isArray(savedNotebooks)) {
+      notebooks = savedNotebooks;
+      trashItems = Array.isArray(savedTrash) ? savedTrash : [];
+      readingDates = Array.isArray(savedDates) ? savedDates : [];
+    } else {
+      // 檢查是否有舊版 localStorage 資料，自動轉移進 IndexedDB 無限容量庫
+      try {
+        const legacyRaw = localStorage.getItem(LEGACY_BOOKS_KEY);
+        const legacyTrashRaw = localStorage.getItem(LEGACY_TRASH_KEY);
+        const legacyDatesRaw = localStorage.getItem(LEGACY_DATES_KEY);
+
+        const parsedBooks = legacyRaw ? JSON.parse(legacyRaw) : [];
+        const parsedTrash = legacyTrashRaw ? JSON.parse(legacyTrashRaw) : [];
+        const parsedDates = legacyDatesRaw ? JSON.parse(legacyDatesRaw) : [];
+
+        notebooks = migrateLegacyBooksToNotebooks(parsedBooks);
+        trashItems = migrateLegacyBooksToNotebooks(parsedTrash).map(nb => ({
+          type: 'notebook',
+          deletedAt: nb.deletedAt || getTodayStr(),
+          notebook: nb
+        }));
+        readingDates = Array.isArray(parsedDates) ? parsedDates : [];
+
+        await persistAll();
+      } catch (e) {
+        notebooks = [];
+        trashItems = [];
+        readingDates = [];
+      }
     }
 
     ['fQuotes', 'fReflection'].forEach(id => {
@@ -1251,24 +1489,10 @@
     renderAll();
   }
 
-  function persist() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
-    } catch (e) {
-      showToast('儲存空間已滿，建議先匯出備份或減少單頁照片數量');
-    }
-  }
-
-  function persistTrash() {
-    try {
-      localStorage.setItem(TRASH_KEY, JSON.stringify(trashedBooks));
-    } catch (e) {}
-  }
-
-  function persistReadingLog() {
-    try {
-      localStorage.setItem(READING_LOG_KEY, JSON.stringify(readingDates));
-    } catch (e) {}
+  async function persistAll() {
+    await idbSet('notebooks', notebooks);
+    await idbSet('trashItems', trashItems);
+    await idbSet('readingDates', readingDates);
   }
 
   function switchView(viewId) {
@@ -1278,14 +1502,71 @@
 
     const fab = document.getElementById('fabBtn');
     const listActions = document.getElementById('listHeaderActions');
+
     if (viewId === 'listView') {
       fab.style.display = 'block';
+      fab.textContent = '+ 寫新的頁面';
       listActions.style.display = 'flex';
+    } else if (viewId === 'notebookDetailView') {
+      fab.style.display = 'block';
+      fab.textContent = '+ 新增這一頁';
+      listActions.style.display = 'none';
     } else {
       fab.style.display = 'none';
       listActions.style.display = 'none';
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goHome() {
+    currentNotebookId = null;
+    currentPageId = null;
+    renderAll();
+    switchView('listView');
+  }
+
+  function handleFabClick() {
+    const activeView = document.querySelector('.view.active');
+    if (activeView && activeView.id === 'notebookDetailView' && currentNotebookId) {
+      openPageEditor(currentNotebookId, null);
+    } else {
+      // 從首頁點「+ 寫新的頁面」，直接進書寫頁（可選既有筆記本或直接建新筆記本）
+      openPageEditor(notebooks.length > 0 ? notebooks[0].id : '__NEW__', null, true);
+    }
+  }
+
+  // ===== 防蓋字快照與復原上一步 =====
+  function pushFieldSnapshot() {
+    const snap = {
+      quotes: document.getElementById('fQuotes').innerHTML,
+      reflection: document.getElementById('fReflection').innerHTML
+    };
+    const last = fieldUndoStack[fieldUndoStack.length - 1];
+    if (last && last.quotes === snap.quotes && last.reflection === snap.reflection) return;
+    fieldUndoStack.push(snap);
+    if (fieldUndoStack.length > 25) fieldUndoStack.shift();
+  }
+
+  function onRichInput() {
+    clearTimeout(snapshotTimer);
+    snapshotTimer = setTimeout(pushFieldSnapshot, 600);
+    scheduleDraft();
+  }
+
+  function undoLastFieldSnapshot() {
+    if (fieldUndoStack.length <= 1) {
+      document.execCommand('undo', false, null);
+      showToast('已嘗試復原上一步');
+      return;
+    }
+    fieldUndoStack.pop();
+    const prev = fieldUndoStack[fieldUndoStack.length - 1];
+    if (prev) {
+      document.getElementById('fQuotes').innerHTML = prev.quotes;
+      document.getElementById('fReflection').innerHTML = prev.reflection;
+      scheduleDraft();
+      showToast('↩ 已復原上一步文字內容');
+    }
   }
 
   function findFormattedAncestor(node, editorEl) {
@@ -1307,8 +1588,8 @@
   }
 
   function updateFloatingToolbar() {
-    const editorView = document.getElementById('editorView');
-    if (!editorView.classList.contains('active')) {
+    const pageEditorView = document.getElementById('pageEditorView');
+    if (!pageEditorView.classList.contains('active')) {
       hideFloatingToolbar();
       return;
     }
@@ -1335,7 +1616,6 @@
     const hasSelectedText = !sel.isCollapsed && sel.toString().trim().length > 0;
     const formattedEl = findFormattedAncestor(range.commonAncestorContainer, activeRichEditor);
 
-    // 只有「反白選取文字」或「游標正好點在已劃重點的句子上」才顯示工具列
     if (!hasSelectedText && !formattedEl) {
       hideFloatingToolbar();
       return;
@@ -1361,7 +1641,6 @@
     const halfW = tbRect.width / 2;
     const safeX = Math.max(halfW + 10, Math.min(window.innerWidth - halfW - 10, centerX));
 
-    // 出現在句子的正下方
     let topPos = rect.bottom + 12;
     if (topPos + tbRect.height > window.innerHeight - 16) {
       topPos = Math.max(64, rect.top - tbRect.height - 12);
@@ -1398,6 +1677,7 @@
       return;
     }
 
+    pushFieldSnapshot();
     const prevHtml = editorEl.innerHTML;
     const wrapper = document.createElement(styleType === 'line' ? 'u' : 'mark');
     wrapper.className = styleType === 'line' ? 'hl-line' : `hl-${styleType}`;
@@ -1409,9 +1689,20 @@
       });
       wrapper.appendChild(fragment);
       range.insertNode(wrapper);
-      window.getSelection().removeAllRanges();
+
+      // 安全把游標移到標籤後方並解除反白，防止繼續打新句子時吃掉舊文字
+      const afterText = document.createTextNode('');
+      wrapper.parentNode.insertBefore(afterText, wrapper.nextSibling);
+      const sel = window.getSelection();
+      const newRange = document.createRange();
+      newRange.setStart(afterText, 0);
+      newRange.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(newRange);
+
       savedRange = null;
       hideFloatingToolbar();
+      pushFieldSnapshot();
       scheduleDraft();
       showToast('已畫上重點！', () => {
         editorEl.innerHTML = prevHtml;
@@ -1430,8 +1721,18 @@
       return;
     }
 
+    pushFieldSnapshot();
     const prevHtml = editorEl.innerHTML;
     document.execCommand(cmd, false, null);
+
+    // 解除反白避免繼續打字覆蓋
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      sel.collapseToEnd();
+    }
+    savedRange = null;
+    hideFloatingToolbar();
+    pushFieldSnapshot();
     scheduleDraft();
     showToast(cmd === 'bold' ? '已套用粗體' : '已套用斜體', () => {
       editorEl.innerHTML = prevHtml;
@@ -1439,7 +1740,6 @@
     });
   }
 
-  // ===== 橡皮擦功能：支援反白局部擦除，或游標點在劃線處整塊擦掉 =====
   function eraseHighlightInEditor(editorEl) {
     if (!editorEl) return;
     const range = restoreSavedRangeIfNeeded(editorEl);
@@ -1448,11 +1748,10 @@
       return;
     }
 
+    pushFieldSnapshot();
     const prevHtml = editorEl.innerHTML;
 
-    // 情境 A：使用者反白了一段文字 -> 只把反白那一段的螢光筆／粗斜體／紅線清掉，保留純文字
     if (!range.collapsed && range.toString().trim().length > 0) {
-      // 如果反白範圍正好完全落在某個劃線標籤內，先展開整個外層標籤以免殘留空標籤
       const outerFmt = findFormattedAncestor(range.commonAncestorContainer, editorEl);
       if (outerFmt && outerFmt.textContent.trim() === range.toString().trim()) {
         unwrapTopFormattedBlock(outerFmt, editorEl);
@@ -1464,6 +1763,7 @@
       window.getSelection().removeAllRanges();
       savedRange = null;
       hideFloatingToolbar();
+      pushFieldSnapshot();
       scheduleDraft();
       showToast('🧽 已擦除這段劃線重點', () => {
         editorEl.innerHTML = prevHtml;
@@ -1472,13 +1772,13 @@
       return;
     }
 
-    // 情境 B：使用者沒有反白，只是用游標點在劃線文字上 -> 自動把整塊劃線樣式擦乾淨
     const formattedTarget = findFormattedAncestor(range.commonAncestorContainer, editorEl);
     if (formattedTarget) {
       unwrapTopFormattedBlock(formattedTarget, editorEl);
       window.getSelection().removeAllRanges();
       savedRange = null;
       hideFloatingToolbar();
+      pushFieldSnapshot();
       scheduleDraft();
       showToast('🧽 已用橡皮擦清除整筆劃線', () => {
         editorEl.innerHTML = prevHtml;
@@ -1490,7 +1790,6 @@
   }
 
   function unwrapTopFormattedBlock(el, editorEl) {
-    // 往上找到最外層的連續格式標籤（例如同時套了 mark + strong），一次全拆成純文字
     let topEl = el;
     while (
       topEl.parentElement &&
@@ -1510,12 +1809,12 @@
     renderRandomReview();
     renderGlobalActions();
     renderTags();
-    renderBooks();
+    renderNotebooks();
   }
 
   function updateTrashBadge() {
     const btn = document.getElementById('trashHeaderBtn');
-    btn.textContent = trashedBooks.length > 0 ? `🗑️ 回收桶 (${trashedBooks.length})` : '🗑️ 回收桶';
+    btn.textContent = trashItems.length > 0 ? `🗑️ 回收桶 (${trashItems.length})` : '🗑️ 回收桶';
   }
 
   function renderEncouragement() {
@@ -1538,12 +1837,12 @@
       }
     }
 
-    const count = books.length;
+    const totalPages = notebooks.reduce((sum, nb) => sum + (nb.pages ? nb.pages.length : 0), 0);
     let rank = '🌱 啟程讀者';
-    if (count >= 20) rank = '👑 終身踐行大師';
-    else if (count >= 10) rank = '🌳 知識實踐家';
-    else if (count >= 5) rank = '🌿 踐行書友';
-    else if (count >= 1) rank = '📖 耕讀新芽';
+    if (totalPages >= 30) rank = '👑 終身踐行大師';
+    else if (totalPages >= 15) rank = '🌳 知識實踐家';
+    else if (totalPages >= 5) rank = '🌿 踐行書友';
+    else if (totalPages >= 1) rank = '📖 耕讀新芽';
 
     document.getElementById('readerRankBadge').textContent = rank;
 
@@ -1564,17 +1863,17 @@
     document.getElementById('readingStreakSub').textContent = `連續閱讀 ${streak} 天 · 累計閱讀打卡 ${uniqueSorted.length} 天`;
   }
 
-  function toggleDailyReading() {
+  async function toggleDailyReading() {
     const today = getTodayStr();
     const idx = readingDates.indexOf(today);
     if (idx === -1) {
       readingDates.push(today);
-      persistReadingLog();
+      await persistAll();
       renderEncouragement();
       showToast('🎉 今日閱讀打卡成功！哪怕只讀十分鐘也很了不起');
     } else {
       readingDates.splice(idx, 1);
-      persistReadingLog();
+      await persistAll();
       renderEncouragement();
       showToast('已取消今日閱讀打卡');
     }
@@ -1582,28 +1881,31 @@
 
   function renderStats() {
     const today = getTodayStr();
+    let totalPages = 0;
     let totalExecutions = 0;
     let totalHabits = 0;
     let doneHabitsToday = 0;
-    let starredCount = 0;
 
-    books.forEach(b => {
-      if (b.starred) starredCount++;
-      (b.actions || []).forEach(a => {
-        if (a.type === 'habit') {
-          totalHabits++;
-          totalExecutions += (a.totalCount || a.streak || 0);
-          if (a.lastCheckDate === today) doneHabitsToday++;
-        } else {
-          if (a.done) totalExecutions += 1;
-        }
+    notebooks.forEach(nb => {
+      const pages = nb.pages || [];
+      totalPages += pages.length;
+      pages.forEach(p => {
+        (p.actions || []).forEach(a => {
+          if (a.type === 'habit') {
+            totalHabits++;
+            totalExecutions += (a.totalCount || a.streak || 0);
+            if (a.lastCheckDate === today) doneHabitsToday++;
+          } else {
+            if (a.done) totalExecutions += 1;
+          }
+        });
       });
     });
 
-    document.getElementById('statBooks').textContent = books.length;
+    document.getElementById('statNotebooks').textContent = notebooks.length;
+    document.getElementById('statTotalPages').textContent = totalPages;
     document.getElementById('statExecutions').textContent = totalExecutions;
     document.getElementById('statHabitsToday').textContent = `${doneHabitsToday}/${totalHabits}`;
-    document.getElementById('statStarred').textContent = starredCount;
   }
 
   function sanitizeHighlightHtml(rawHtml) {
@@ -1656,22 +1958,27 @@
     return (temp.textContent || temp.innerText || '').trim();
   }
 
+  // 隨機靈感回顧（跨所有筆記本的所有頁面抽取）
   function renderRandomReview() {
     const box = document.getElementById('reviewContent');
-    const candidates = books.filter(b =>
-      stripHtmlToText(b.quotes) ||
-      (b.summary && b.summary.trim()) ||
-      stripHtmlToText(b.reflection)
-    );
+    const pool = [];
 
-    if (candidates.length === 0) {
-      box.innerHTML = `<div style="font-size:0.86rem;color:var(--sub);">寫完第一頁讀書實踐後，這裡會隨機抽取你畫線的重點或金句喚醒記憶。</div>`;
+    notebooks.forEach(nb => {
+      (nb.pages || []).forEach(p => {
+        if (stripHtmlToText(p.quotesHtml || p.quotes) || stripHtmlToText(p.reflectionHtml || p.reflection)) {
+          pool.push({ nb, page: p });
+        }
+      });
+    });
+
+    if (pool.length === 0) {
+      box.innerHTML = `<div style="font-size:0.86rem;color:var(--sub);">寫完第一頁筆記後，這裡會隨機抽取你畫線的重點或金句喚醒記憶。</div>`;
       return;
     }
 
-    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    const pick = pool[Math.floor(Math.random() * pool.length)];
     const temp = document.createElement('div');
-    temp.innerHTML = (pick.quotesHtml || pick.quotes || '') + ' ' + (pick.reflectionHtml || pick.reflection || '');
+    temp.innerHTML = (pick.page.quotesHtml || pick.page.quotes || '') + ' ' + (pick.page.reflectionHtml || pick.page.reflection || '');
     const marks = Array.from(temp.querySelectorAll('mark, u, strong')).map(m => m.outerHTML).filter(Boolean);
 
     let displayHtml = '';
@@ -1679,19 +1986,21 @@
       const chosenMark = marks[Math.floor(Math.random() * marks.length)];
       displayHtml = `「${sanitizeHighlightHtml(chosenMark)}」`;
     } else {
-      const fallbackText = stripHtmlToText(pick.quotes) || pick.summary.trim() || stripHtmlToText(pick.reflection);
+      const fallbackText = stripHtmlToText(pick.page.quotesHtml || pick.page.quotes) || stripHtmlToText(pick.page.reflectionHtml || pick.page.reflection);
       displayHtml = `「${escapeHtml(fallbackText)}」`;
     }
 
+    const pageTag = pick.page.pageTitle ? ` · ${escapeHtml(pick.page.pageTitle)}` : '';
     box.innerHTML = `
       <div class="review-quote">${displayHtml}</div>
       <div class="review-meta">
-        <span>—— 《${escapeHtml(pick.title)}》</span>
-        <span style="color:var(--accent);cursor:pointer;font-weight:600;" onclick="openDetail('${pick.id}')">翻開這頁 →</span>
+        <span>—— 《${escapeHtml(pick.nb.title)}》${pageTag}</span>
+        <span style="color:var(--accent);cursor:pointer;font-weight:600;" onclick="openPageDetail('${pick.nb.id}', '${pick.page.id}')">翻開這頁 →</span>
       </div>
     `;
   }
 
+  // 全局習慣打卡與單次待實踐清單（彙整所有筆記本的所有頁面）
   function renderGlobalActions() {
     const container = document.getElementById('globalActionsList');
     const countEl = document.getElementById('pendingCount');
@@ -1699,16 +2008,18 @@
     const yesterday = getYesterdayStr();
     const items = [];
 
-    books.forEach(book => {
-      (book.actions || []).forEach((act, idx) => {
-        if (act.type === 'habit') {
-          const checkedToday = act.lastCheckDate === today;
-          const displayStreak = (act.lastCheckDate === today || act.lastCheckDate === yesterday) ? (act.streak || 0) : 0;
-          const totalCount = act.totalCount || act.streak || 0;
-          items.push({ book, act, idx, isHabit: true, checkedToday, displayStreak, totalCount });
-        } else if (!act.done) {
-          items.push({ book, act, idx, isHabit: false, checkedToday: false });
-        }
+    notebooks.forEach(nb => {
+      (nb.pages || []).forEach(page => {
+        (page.actions || []).forEach((act, idx) => {
+          if (act.type === 'habit') {
+            const checkedToday = act.lastCheckDate === today;
+            const displayStreak = (act.lastCheckDate === today || act.lastCheckDate === yesterday) ? (act.streak || 0) : 0;
+            const totalCount = act.totalCount || act.streak || 0;
+            items.push({ nb, page, act, idx, isHabit: true, checkedToday, displayStreak, totalCount });
+          } else if (!act.done) {
+            items.push({ nb, page, act, idx, isHabit: false, checkedToday: false });
+          }
+        });
       });
     });
 
@@ -1722,16 +2033,16 @@
       return;
     }
 
-    container.innerHTML = items.map(({ book, act, idx, isHabit, checkedToday, displayStreak, totalCount }) => {
+    container.innerHTML = items.map(({ nb, page, act, idx, isHabit, checkedToday, displayStreak, totalCount }) => {
       return `
         <div class="action-item">
-          <input type="checkbox" class="action-check" ${checkedToday ? 'checked' : ''} onchange="toggleAction('${book.id}', ${idx})" />
+          <input type="checkbox" class="action-check" ${checkedToday ? 'checked' : ''} onchange="toggleAction('${nb.id}', '${page.id}', ${idx})" />
           <div class="action-content">
             <span class="action-text ${checkedToday ? 'done' : ''}">${escapeHtml(act.text)}</span>
             <div class="action-sub">
               <span class="badge ${isHabit ? 'habit' : ''}">${isHabit ? '每日習慣' : '單次任務'}</span>
               ${isHabit ? `<span class="badge streak">連續 ${displayStreak} 天 · 累計 ${totalCount} 次</span>` : ''}
-              <span>《${escapeHtml(book.title)}》</span>
+              <span style="cursor:pointer;text-decoration:underline;" onclick="openPageDetail('${nb.id}', '${page.id}')">《${escapeHtml(nb.title)}》${page.pageTitle ? ' · ' + escapeHtml(page.pageTitle) : ''}</span>
             </div>
           </div>
         </div>
@@ -1739,11 +2050,13 @@
     }).join('');
   }
 
-  function toggleAction(bookId, actionIdx) {
-    const book = books.find(b => b.id === bookId);
-    if (!book || !book.actions[actionIdx]) return;
+  async function toggleAction(nbId, pageId, actionIdx) {
+    const nb = notebooks.find(n => n.id === nbId);
+    if (!nb) return;
+    const page = (nb.pages || []).find(p => p.id === pageId);
+    if (!page || !page.actions[actionIdx]) return;
 
-    const act = book.actions[actionIdx];
+    const act = page.actions[actionIdx];
     const today = getTodayStr();
     const yesterday = getYesterdayStr();
 
@@ -1771,25 +2084,32 @@
       if (act.done) showToast('👏 又把書裡的一個觀點落實到生活了！');
     }
 
-    persist();
+    await persistAll();
     renderAll();
-    if (currentDetailId === bookId) renderDetailContent(book);
+    if (currentNotebookId === nbId && document.getElementById('notebookDetailView').classList.contains('active')) {
+      renderNotebookDetail(nb);
+    }
+    if (currentPageId === pageId && document.getElementById('pageDetailView').classList.contains('active')) {
+      renderPageDetailContent(nb, page);
+    }
   }
 
-  function toggleBookStar(event, bookId) {
-    event.stopPropagation();
-    const book = books.find(b => b.id === bookId);
-    if (!book) return;
-    book.starred = !book.starred;
-    persist();
+  async function toggleNotebookStar(event, nbId) {
+    if (event) event.stopPropagation();
+    const nb = notebooks.find(n => n.id === nbId);
+    if (!nb) return;
+    nb.starred = !nb.starred;
+    await persistAll();
     renderAll();
-    if (currentDetailId === bookId) renderDetailContent(book);
-    showToast(book.starred ? '★ 已設為星號置頂精選' : '已取消星號置頂');
+    if (currentNotebookId === nbId && document.getElementById('notebookDetailView').classList.contains('active')) {
+      renderNotebookDetail(nb);
+    }
+    showToast(nb.starred ? '★ 已設為星號置頂精選筆記本' : '已取消星號置頂');
   }
 
   function renderTags() {
     const tagSet = new Set(['全部', '★ 星號精選']);
-    books.forEach(b => (b.tags || []).forEach(t => tagSet.add(t)));
+    notebooks.forEach(nb => (nb.tags || []).forEach(t => tagSet.add(t)));
 
     document.getElementById('tagFilterRow').innerHTML = Array.from(tagSet).map(tag => `
       <div class="tag-chip ${selectedTag === tag ? 'active' : ''}" onclick="selectTag('${escapeHtml(tag)}')">
@@ -1801,61 +2121,361 @@
   function selectTag(tag) {
     selectedTag = tag;
     renderTags();
-    renderBooks();
+    renderNotebooks();
   }
 
-  function renderBooks() {
-    const list = document.getElementById('booksList');
+  // 渲染首頁「筆記本列表」
+  function renderNotebooks() {
+    const list = document.getElementById('notebooksList');
     const kw = document.getElementById('searchInput').value.trim().toLowerCase();
     const today = getTodayStr();
 
-    const filtered = books
-      .filter(b => {
-        if (selectedTag === '★ 星號精選' && !b.starred) return false;
-        if (selectedTag !== '全部' && selectedTag !== '★ 星號精選' && !(b.tags || []).includes(selectedTag)) return false;
+    const filtered = notebooks
+      .filter(nb => {
+        if (selectedTag === '★ 星號精選' && !nb.starred) return false;
+        if (selectedTag !== '全部' && selectedTag !== '★ 星號精選' && !(nb.tags || []).includes(selectedTag)) return false;
         if (!kw) return true;
-        const haystack = [
-          b.title, b.author, b.summary,
-          stripHtmlToText(b.quotesHtml || b.quotes),
-          stripHtmlToText(b.reflectionHtml || b.reflection),
-          b.reviewNote,
-          ...(b.tags || []), ...(b.actions || []).map(a => a.text)
-        ].join(' ').toLowerCase();
+
+        const pagesText = (nb.pages || []).map(p => [
+          p.pageTitle,
+          stripHtmlToText(p.quotesHtml || p.quotes),
+          stripHtmlToText(p.reflectionHtml || p.reflection),
+          p.reviewNote,
+          ...(p.actions || []).map(a => a.text)
+        ].join(' ')).join(' ');
+
+        const haystack = [nb.title, nb.author, nb.summary, ...(nb.tags || []), pagesText].join(' ').toLowerCase();
         return haystack.includes(kw);
       })
       .sort((a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)));
 
     if (filtered.length === 0) {
-      list.innerHTML = `<div class="empty-state">目前沒有符合的書頁。<br>點右下角「+ 寫新的一頁」，直接在筆記本上開始書寫吧！</div>`;
+      list.innerHTML = `<div class="empty-state">目前還沒有筆記本。<br>點右下角「+ 寫新的頁面」，建立第一本讀書筆記本並開始記錄吧！</div>`;
       return;
     }
 
-    list.innerHTML = filtered.map(b => {
-      const totalAct = (b.actions || []).length;
-      const doneAct = (b.actions || []).filter(a => a.type === 'habit' ? a.lastCheckDate === today : a.done).length;
-      const tagsHtml = (b.tags || []).map(t => `<span class="badge">#${escapeHtml(t)}</span>`).join(' ');
-      const photoCount = (b.photos || []).length;
+    list.innerHTML = filtered.map(nb => {
+      const pages = nb.pages || [];
+      let totalAct = 0;
+      let doneAct = 0;
+      let photoCount = 0;
+
+      pages.forEach(p => {
+        photoCount += (p.photos || []).length;
+        (p.actions || []).forEach(a => {
+          totalAct++;
+          if (a.type === 'habit' ? a.lastCheckDate === today : a.done) doneAct++;
+        });
+      });
+
+      const tagsHtml = (nb.tags || []).map(t => `<span class="badge">#${escapeHtml(t)}</span>`).join(' ');
 
       return `
-        <div class="card book-card ${b.starred ? 'pinned' : ''}" onclick="openDetail('${b.id}')">
+        <div class="card notebook-card ${nb.starred ? 'pinned' : ''}" onclick="openNotebookDetail('${nb.id}')">
           <div class="book-header">
             <div>
               <div class="book-title-wrap">
-                <button type="button" class="star-btn ${b.starred ? 'active' : ''}" onclick="toggleBookStar(event, '${b.id}')">${b.starred ? '★' : '☆'}</button>
-                <h3 class="book-title">${escapeHtml(b.title)}</h3>
+                <button type="button" class="star-btn ${nb.starred ? 'active' : ''}" onclick="toggleNotebookStar(event, '${nb.id}')">${nb.starred ? '★' : '☆'}</button>
+                <h3 class="book-title">📓 《${escapeHtml(nb.title)}》</h3>
               </div>
-              ${b.author ? `<div class="book-author">${escapeHtml(b.author)}</div>` : ''}
+              ${nb.author ? `<div class="book-author">${escapeHtml(nb.author)}</div>` : ''}
             </div>
             <div>${tagsHtml}</div>
           </div>
-          ${b.summary ? `<div class="book-summary">${escapeHtml(b.summary)}</div>` : ''}
+          ${nb.summary ? `<div class="book-summary">${escapeHtml(nb.summary)}</div>` : ''}
           <div class="book-footer">
-            <span>實踐進度：${doneAct} / ${totalAct} 項${photoCount > 0 ? ` · 📷 ${photoCount} 張書頁` : ''}</span>
-            <span>${b.updatedAt || ''}</span>
+            <span>共 <strong>${pages.length}</strong> 頁筆記 · 實踐 ${doneAct}/${totalAct} 項${photoCount > 0 ? ` · 📷 ${photoCount}` : ''}</span>
+            <span>${nb.updatedAt || ''}</span>
           </div>
         </div>
       `;
     }).join('');
+  }
+
+  // ===== 打開「單本筆記本總覽頁」（內含該書的所有分頁） =====
+  function openNotebookDetail(nbId) {
+    const nb = notebooks.find(n => n.id === nbId);
+    if (!nb) return;
+    currentNotebookId = nbId;
+    currentPageId = null;
+    renderNotebookDetail(nb);
+    switchView('notebookDetailView');
+  }
+
+  function renderNotebookDetail(nb) {
+    const today = getTodayStr();
+    const tagsHtml = (nb.tags || []).map(t => `<span class="badge">#${escapeHtml(t)}</span>`).join(' ');
+
+    document.getElementById('notebookCoverContent').innerHTML = `
+      <div class="book-header">
+        <div>
+          <div class="book-title-wrap">
+            <button type="button" class="star-btn ${nb.starred ? 'active' : ''}" onclick="toggleNotebookStar(event, '${nb.id}')">${nb.starred ? '★' : '☆'}</button>
+            <h2 style="margin:0;font-size:1.22rem;">📓 《${escapeHtml(nb.title)}》</h2>
+          </div>
+          ${nb.author ? `<div class="book-author" style="margin-top:4px;">作者：${escapeHtml(nb.author)}</div>` : ''}
+        </div>
+        <div>${tagsHtml}</div>
+      </div>
+      ${nb.summary ? `<div class="book-summary" style="margin-top:10px;margin-bottom:0;">💡 ${escapeHtml(nb.summary)}</div>` : ''}
+    `;
+
+    const pages = nb.pages || [];
+    document.getElementById('notebookPagesCountTitle').textContent = `筆記本內頁（共 ${pages.length} 頁）`;
+
+    const listEl = document.getElementById('notebookPagesList');
+    if (pages.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">這本筆記本目前還是空白的。<br>點右上角「+ 新增這一頁」，開始記錄你的金句、照片剪貼與讀後行動！</div>`;
+      return;
+    }
+
+    listEl.innerHTML = pages.map((p, index) => {
+      const pageNumber = pages.length - index; // 最新寫的在最上方
+      const qSnippet = stripHtmlToText(p.quotesHtml || p.quotes);
+      const rSnippet = stripHtmlToText(p.reflectionHtml || p.reflection);
+      const previewText = qSnippet || rSnippet || p.reviewNote || '（純照片或行動紀錄頁）';
+      const shortPreview = previewText.length > 72 ? previewText.slice(0, 72) + '…' : previewText;
+
+      const totalAct = (p.actions || []).length;
+      const doneAct = (p.actions || []).filter(a => a.type === 'habit' ? a.lastCheckDate === today : a.done).length;
+      const photoLen = (p.photos || []).length;
+
+      return `
+        <div class="page-preview-card" onclick="openPageDetail('${nb.id}', '${p.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span class="page-num-pill">P.${pageNumber}</span>
+              <strong style="font-size:0.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${escapeHtml(p.pageTitle || '無標題筆記頁')}
+              </strong>
+            </div>
+            <span style="font-size:0.75rem;color:var(--sub);flex-shrink:0;">${p.updatedAt || p.createdAt || ''}</span>
+          </div>
+          <div style="font-size:0.86rem;color:#55534D;margin-bottom:8px;">${escapeHtml(shortPreview)}</div>
+          <div style="font-size:0.75rem;color:var(--sub);display:flex;gap:10px;">
+            <span>✅ 行動 ${doneAct}/${totalAct}</span>
+            ${photoLen > 0 ? `<span>📷 照片 ${photoLen} 張</span>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ===== 筆記本封面建立與修改 =====
+  function openNotebookCoverEditor(nbId = null) {
+    switchView('notebookCoverEditorView');
+    if (nbId) {
+      const nb = notebooks.find(n => n.id === nbId);
+      if (!nb) return;
+      document.getElementById('nbCoverFormTitle').textContent = '編輯筆記本封面';
+      document.getElementById('nbCoverSubmitBtn').textContent = '儲存封面設定';
+      document.getElementById('editNotebookId').value = nb.id;
+      document.getElementById('nbTitle').value = nb.title || '';
+      document.getElementById('nbAuthor').value = nb.author || '';
+      document.getElementById('nbTags').value = (nb.tags || []).join(' ');
+      document.getElementById('nbSummary').value = nb.summary || '';
+      nbEditorStarred = Boolean(nb.starred);
+    } else {
+      document.getElementById('nbCoverFormTitle').textContent = '建立新筆記本';
+      document.getElementById('nbCoverSubmitBtn').textContent = '建立筆記本並開始寫第一頁';
+      document.getElementById('editNotebookId').value = '';
+      document.getElementById('nbTitle').value = '';
+      document.getElementById('nbAuthor').value = '';
+      document.getElementById('nbTags').value = '';
+      document.getElementById('nbSummary').value = '';
+      nbEditorStarred = false;
+    }
+    updateNbEditorStarUI();
+  }
+
+  function toggleNbEditorStar() {
+    nbEditorStarred = !nbEditorStarred;
+    updateNbEditorStarUI();
+  }
+
+  function updateNbEditorStarUI() {
+    const btn = document.getElementById('nbEditorStarBtn');
+    btn.textContent = nbEditorStarred ? '★' : '☆';
+    btn.classList.toggle('active', nbEditorStarred);
+  }
+
+  function cancelNotebookCoverEditor() {
+    const editId = document.getElementById('editNotebookId').value;
+    if (editId) {
+      openNotebookDetail(editId);
+    } else {
+      goHome();
+    }
+  }
+
+  async function saveNotebookCover() {
+    const title = document.getElementById('nbTitle').value.trim();
+    if (!title) {
+      showToast('請輸入筆記本的書名');
+      document.getElementById('nbTitle').focus();
+      return;
+    }
+
+    const editId = document.getElementById('editNotebookId').value;
+    const rawTags = document.getElementById('nbTags').value.trim();
+    const tags = rawTags ? rawTags.split(/[\s,，#]+/).filter(Boolean) : [];
+    const todayStr = getTodayStr();
+
+    if (editId) {
+      const nb = notebooks.find(n => n.id === editId);
+      if (nb) {
+        nb.title = title;
+        nb.author = document.getElementById('nbAuthor').value.trim();
+        nb.tags = tags;
+        nb.summary = document.getElementById('nbSummary').value.trim();
+        nb.starred = nbEditorStarred;
+        nb.updatedAt = todayStr;
+      }
+      await persistAll();
+      renderAll();
+      showToast('已更新筆記本封面資訊');
+      openNotebookDetail(editId);
+    } else {
+      const newNb = {
+        id: 'nb_' + Date.now(),
+        title,
+        author: document.getElementById('nbAuthor').value.trim(),
+        tags,
+        summary: document.getElementById('nbSummary').value.trim(),
+        starred: nbEditorStarred,
+        updatedAt: todayStr,
+        pages: []
+      };
+      notebooks.unshift(newNb);
+      await persistAll();
+      renderAll();
+      currentNotebookId = newNb.id;
+      showToast(`已建立《${title}》筆記本！`);
+      openPageEditor(newNb.id, null);
+    }
+  }
+
+  async function deleteCurrentNotebook() {
+    if (!currentNotebookId) return;
+    const idx = notebooks.findIndex(n => n.id === currentNotebookId);
+    if (idx === -1) return;
+
+    const removedNb = notebooks.splice(idx, 1)[0];
+    trashItems.unshift({
+      type: 'notebook',
+      deletedAt: getTodayStr(),
+      notebook: removedNb
+    });
+
+    await persistAll();
+    currentNotebookId = null;
+    renderAll();
+    switchView('listView');
+
+    showToast(`已將整本《${removedNb.title}》移至回收桶`, () => {
+      restoreTrashItem(0);
+    });
+  }
+
+  // ===== 筆記本內「新增 / 修改單一頁面」 =====
+  function handleTargetNotebookSelectChange() {
+    const val = document.getElementById('targetNotebookSelect').value;
+    const inlineGroup = document.getElementById('inlineNewNotebookFields');
+    inlineGroup.style.display = val === '__NEW__' ? 'block' : 'none';
+  }
+
+  function openPageEditor(nbId, pageId = null, allowSelectNotebook = false) {
+    switchView('pageEditorView');
+    const builder = document.getElementById('actionBuilders');
+    builder.innerHTML = '';
+    fieldUndoStack = [];
+
+    const todayStr = getTodayStr().replace(/-/g, '/');
+    const selectorGroup = document.getElementById('targetNotebookSelectorGroup');
+    const selectEl = document.getElementById('targetNotebookSelect');
+
+    if (allowSelectNotebook && !pageId) {
+      selectorGroup.style.display = 'block';
+      const optionsHtml = notebooks.map(nb =>
+        `<option value="${nb.id}" ${nb.id === nbId ? 'selected' : ''}>📓 《${escapeHtml(nb.title)}》</option>`
+      ).join('') + `<option value="__NEW__" ${nbId === '__NEW__' ? 'selected' : ''}>＋ 建立一本新書的筆記本...</option>`;
+      selectEl.innerHTML = optionsHtml;
+      handleTargetNotebookSelectChange();
+    } else {
+      selectorGroup.style.display = 'none';
+    }
+
+    document.getElementById('editPageNotebookId').value = nbId || '';
+    document.getElementById('editPageId').value = pageId || '';
+
+    if (pageId) {
+      const nb = notebooks.find(n => n.id === nbId);
+      const page = nb ? (nb.pages || []).find(p => p.id === pageId) : null;
+      if (!nb || !page) return;
+
+      document.getElementById('pageEditorHeaderLabel').textContent = `《${nb.title}》 · 修改書頁`;
+      document.getElementById('fPageTitle').value = page.pageTitle || '';
+      document.getElementById('fQuotes').innerHTML = page.quotesHtml ? sanitizeHighlightHtml(page.quotesHtml) : escapeHtml(page.quotes || '').replace(/\n/g, '<br>');
+      document.getElementById('fReflection').innerHTML = page.reflectionHtml ? sanitizeHighlightHtml(page.reflectionHtml) : escapeHtml(page.reflection || '').replace(/\n/g, '<br>');
+      document.getElementById('fReviewNote').value = page.reviewNote || '';
+      editorPhotos = [...(page.photos || [])];
+      renderEditorPhotos();
+      document.getElementById('draftStatus').textContent = '修改中';
+
+      if (page.actions && page.actions.length > 0) {
+        page.actions.forEach(a => addActionRow(a));
+      } else {
+        addActionRow();
+      }
+      pushFieldSnapshot();
+    } else {
+      const nb = notebooks.find(n => n.id === nbId);
+      document.getElementById('pageEditorHeaderLabel').textContent = nb ? `《${nb.title}》 · 新的一頁 (${todayStr})` : `新的一頁 · ${todayStr}`;
+
+      const draftRaw = localStorage.getItem(DRAFT_KEY);
+      if (draftRaw) {
+        try {
+          const d = JSON.parse(draftRaw);
+          document.getElementById('fPageTitle').value = d.pageTitle || '';
+          document.getElementById('fQuotes').innerHTML = sanitizeHighlightHtml(d.quotesHtml || '');
+          document.getElementById('fReflection').innerHTML = sanitizeHighlightHtml(d.reflectionHtml || '');
+          document.getElementById('fReviewNote').value = d.reviewNote || '';
+          editorPhotos = Array.isArray(d.photos) ? d.photos : [];
+          renderEditorPhotos();
+          (d.actions && d.actions.length ? d.actions : [{ text: '', type: 'todo' }]).forEach(a => addActionRow(a));
+          document.getElementById('draftStatus').textContent = '已恢復草稿';
+          pushFieldSnapshot();
+          return;
+        } catch (e) {}
+      }
+
+      document.getElementById('fPageTitle').value = '';
+      document.getElementById('fQuotes').innerHTML = '';
+      document.getElementById('fReflection').innerHTML = '';
+      document.getElementById('fReviewNote').value = '';
+      document.getElementById('inlineNewNbTitle').value = '';
+      document.getElementById('inlineNewNbAuthor').value = '';
+      document.getElementById('inlineNewNbTags').value = '';
+      editorPhotos = [];
+      renderEditorPhotos();
+      addActionRow();
+      document.getElementById('draftStatus').textContent = '';
+      pushFieldSnapshot();
+    }
+  }
+
+  function cancelPageEditor() {
+    hideFloatingToolbar();
+    const nbId = document.getElementById('editPageNotebookId').value;
+    const pageId = document.getElementById('editPageId').value;
+
+    if (pageId && nbId && nbId !== '__NEW__') {
+      openPageDetail(nbId, pageId);
+    } else if (currentNotebookId) {
+      openNotebookDetail(currentNotebookId);
+    } else {
+      goHome();
+    }
   }
 
   function handlePhotoUpload(event) {
@@ -1867,7 +2487,7 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          const maxSide = 1000;
+          const maxSide = 1200;
           let w = img.width;
           let h = img.height;
           if (w > maxSide || h > maxSide) {
@@ -1884,7 +2504,7 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          const compressed = canvas.toDataURL('image/jpeg', 0.72);
+          const compressed = canvas.toDataURL('image/jpeg', 0.78);
           editorPhotos.push(compressed);
           renderEditorPhotos();
           scheduleDraft();
@@ -1920,99 +2540,6 @@
   function openLightbox(src) {
     document.getElementById('lightboxImg').src = src;
     document.getElementById('lightbox').classList.add('open');
-  }
-
-  function toggleEditorStar() {
-    editorStarred = !editorStarred;
-    updateEditorStarUI();
-    scheduleDraft();
-  }
-
-  function updateEditorStarUI() {
-    const btn = document.getElementById('editorStarBtn');
-    btn.textContent = editorStarred ? '★' : '☆';
-    btn.classList.toggle('active', editorStarred);
-  }
-
-  function openEditor(bookToEdit = null) {
-    switchView('editorView');
-    const builder = document.getElementById('actionBuilders');
-    builder.innerHTML = '';
-
-    const todayStr = getTodayStr().replace(/-/g, '/');
-
-    if (bookToEdit) {
-      document.getElementById('pageDateLabel').textContent = `修改書頁 · ${bookToEdit.updatedAt || todayStr}`;
-      document.getElementById('editBookId').value = bookToEdit.id;
-      document.getElementById('fTitle').value = bookToEdit.title || '';
-      document.getElementById('fAuthor').value = bookToEdit.author || '';
-      document.getElementById('fTags').value = (bookToEdit.tags || []).join(' ');
-      document.getElementById('fSummary').value = bookToEdit.summary || '';
-      document.getElementById('fQuotes').innerHTML = bookToEdit.quotesHtml ? sanitizeHighlightHtml(bookToEdit.quotesHtml) : escapeHtml(bookToEdit.quotes || '').replace(/\n/g, '<br>');
-      document.getElementById('fReflection').innerHTML = bookToEdit.reflectionHtml ? sanitizeHighlightHtml(bookToEdit.reflectionHtml) : escapeHtml(bookToEdit.reflection || '').replace(/\n/g, '<br>');
-      document.getElementById('fReviewNote').value = bookToEdit.reviewNote || '';
-      editorPhotos = [...(bookToEdit.photos || [])];
-      editorStarred = Boolean(bookToEdit.starred);
-      updateEditorStarUI();
-      renderEditorPhotos();
-      document.getElementById('draftStatus').textContent = '修改中';
-
-      if (bookToEdit.actions && bookToEdit.actions.length > 0) {
-        bookToEdit.actions.forEach(a => addActionRow(a));
-      } else {
-        addActionRow();
-      }
-    } else {
-      document.getElementById('pageDateLabel').textContent = `新的一頁 · ${todayStr}`;
-      document.getElementById('editBookId').value = '';
-
-      const draftRaw = localStorage.getItem(DRAFT_KEY);
-      if (draftRaw) {
-        try {
-          const d = JSON.parse(draftRaw);
-          document.getElementById('fTitle').value = d.title || '';
-          document.getElementById('fAuthor').value = d.author || '';
-          document.getElementById('fTags').value = d.tags || '';
-          document.getElementById('fSummary').value = d.summary || '';
-          document.getElementById('fQuotes').innerHTML = sanitizeHighlightHtml(d.quotesHtml || '');
-          document.getElementById('fReflection').innerHTML = sanitizeHighlightHtml(d.reflectionHtml || '');
-          document.getElementById('fReviewNote').value = d.reviewNote || '';
-          editorPhotos = Array.isArray(d.photos) ? d.photos : [];
-          editorStarred = Boolean(d.starred);
-          updateEditorStarUI();
-          renderEditorPhotos();
-          (d.actions && d.actions.length ? d.actions : [{ text: '', type: 'todo' }]).forEach(a => addActionRow(a));
-          document.getElementById('draftStatus').textContent = '已恢復上次草稿';
-          return;
-        } catch (e) {}
-      }
-
-      clearEditorFields();
-      editorPhotos = [];
-      editorStarred = false;
-      updateEditorStarUI();
-      renderEditorPhotos();
-      addActionRow();
-      document.getElementById('draftStatus').textContent = '';
-    }
-  }
-
-  function clearEditorFields() {
-    ['fTitle', 'fAuthor', 'fTags', 'fSummary', 'fReviewNote'].forEach(id => {
-      document.getElementById(id).value = '';
-    });
-    document.getElementById('fQuotes').innerHTML = '';
-    document.getElementById('fReflection').innerHTML = '';
-  }
-
-  function cancelEditor() {
-    hideFloatingToolbar();
-    const editId = document.getElementById('editBookId').value;
-    if (editId && currentDetailId === editId) {
-      switchView('detailView');
-    } else {
-      switchView('listView');
-    }
   }
 
   function addActionRow(actObj = { text: '', type: 'todo', done: false, streak: 0, totalCount: 0, lastCheckDate: '', prevCheckDate: '' }) {
@@ -2051,21 +2578,17 @@
   }
 
   function scheduleDraft() {
-    if (document.getElementById('editBookId').value) return;
+    if (document.getElementById('editPageId').value) return;
     clearTimeout(draftTimer);
     document.getElementById('draftStatus').textContent = '書寫中...';
     draftTimer = setTimeout(() => {
       const actionRows = Array.from(document.querySelectorAll('#actionBuilders .action-builder-row'));
       const draft = {
-        title: document.getElementById('fTitle').value,
-        author: document.getElementById('fAuthor').value,
-        tags: document.getElementById('fTags').value,
-        summary: document.getElementById('fSummary').value,
+        pageTitle: document.getElementById('fPageTitle').value,
         quotesHtml: sanitizeHighlightHtml(document.getElementById('fQuotes').innerHTML),
         reflectionHtml: sanitizeHighlightHtml(document.getElementById('fReflection').innerHTML),
         reviewNote: document.getElementById('fReviewNote').value,
         photos: editorPhotos,
-        starred: editorStarred,
         actions: actionRows.map(r => ({
           type: r.querySelector('select').value,
           text: r.querySelector('input').value
@@ -2075,23 +2598,52 @@
         localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
         document.getElementById('draftStatus').textContent = '草稿已暫存';
       } catch (e) {
-        document.getElementById('draftStatus').textContent = '照片較多，請按完成儲存';
+        document.getElementById('draftStatus').textContent = '請按完成儲存';
       }
-    }, 2000);
+    }, 1800);
   }
 
-  function saveBook() {
+  async function savePage() {
     hideFloatingToolbar();
-    const title = document.getElementById('fTitle').value.trim();
-    if (!title) {
-      showToast('請先寫下書名再按完成');
-      document.getElementById('fTitle').focus();
-      return;
+    const selectorVisible = document.getElementById('targetNotebookSelectorGroup').style.display !== 'none';
+    let targetNbId = document.getElementById('editPageNotebookId').value;
+    const editPageId = document.getElementById('editPageId').value;
+    const todayStr = getTodayStr();
+
+    if (selectorVisible) {
+      targetNbId = document.getElementById('targetNotebookSelect').value;
     }
 
-    const editId = document.getElementById('editBookId').value;
-    const rawTags = document.getElementById('fTags').value.trim();
-    const tags = rawTags ? rawTags.split(/[\s,，#]+/).filter(Boolean) : [];
+    // 若選擇直接建立一本新筆記本
+    if (targetNbId === '__NEW__') {
+      const newBookTitle = document.getElementById('inlineNewNbTitle').value.trim();
+      if (!newBookTitle) {
+        showToast('請先寫下新筆記本的書名');
+        document.getElementById('inlineNewNbTitle').focus();
+        return;
+      }
+      const rawTags = document.getElementById('inlineNewNbTags').value.trim();
+      const tags = rawTags ? rawTags.split(/[\s,，#]+/).filter(Boolean) : [];
+      const createdNb = {
+        id: 'nb_' + Date.now(),
+        title: newBookTitle,
+        author: document.getElementById('inlineNewNbAuthor').value.trim(),
+        tags,
+        summary: '',
+        starred: false,
+        updatedAt: todayStr,
+        pages: []
+      };
+      notebooks.unshift(createdNb);
+      targetNbId = createdNb.id;
+    }
+
+    const nb = notebooks.find(n => n.id === targetNbId);
+    if (!nb) {
+      showToast('找不到目標筆記本');
+      return;
+    }
+    if (!Array.isArray(nb.pages)) nb.pages = [];
 
     const quotesHtml = sanitizeHighlightHtml(document.getElementById('fQuotes').innerHTML);
     const reflectionHtml = sanitizeHighlightHtml(document.getElementById('fReflection').innerHTML);
@@ -2112,90 +2664,91 @@
       })
       .filter(a => a.text.length > 0);
 
-    const todayStr = getTodayStr();
+    const rawPageTitle = document.getElementById('fPageTitle').value.trim();
 
-    if (editId) {
-      const idx = books.findIndex(b => b.id === editId);
-      if (idx !== -1) {
-        books[idx] = {
-          ...books[idx],
-          title,
-          author: document.getElementById('fAuthor').value.trim(),
-          tags,
-          summary: document.getElementById('fSummary').value.trim(),
+    if (editPageId) {
+      const pIdx = nb.pages.findIndex(p => p.id === editPageId);
+      if (pIdx !== -1) {
+        nb.pages[pIdx] = {
+          ...nb.pages[pIdx],
+          pageTitle: rawPageTitle || nb.pages[pIdx].pageTitle || `第 ${nb.pages.length - pIdx} 頁`,
           quotes: stripHtmlToText(quotesHtml),
           quotesHtml,
           reflection: stripHtmlToText(reflectionHtml),
           reflectionHtml,
           reviewNote: document.getElementById('fReviewNote').value.trim(),
           photos: editorPhotos,
-          starred: editorStarred,
           actions,
           updatedAt: todayStr
         };
       }
-      persist();
+      nb.updatedAt = todayStr;
+      await persistAll();
       renderAll();
       showToast('已更新這頁筆記');
-      openDetail(editId);
+      openPageDetail(nb.id, editPageId);
     } else {
-      const newBook = {
-        id: 'book_' + Date.now(),
-        title,
-        author: document.getElementById('fAuthor').value.trim(),
-        tags,
-        summary: document.getElementById('fSummary').value.trim(),
+      const nextNum = nb.pages.length + 1;
+      const newPage = {
+        id: 'page_' + Date.now(),
+        pageTitle: rawPageTitle || `第 ${nextNum} 頁筆記`,
         quotes: stripHtmlToText(quotesHtml),
         quotesHtml,
         reflection: stripHtmlToText(reflectionHtml),
         reflectionHtml,
         reviewNote: document.getElementById('fReviewNote').value.trim(),
         photos: editorPhotos,
-        starred: editorStarred,
         actions,
+        createdAt: todayStr,
         updatedAt: todayStr
       };
-      books.unshift(newBook);
+      nb.pages.unshift(newPage);
+      nb.updatedAt = todayStr;
       localStorage.removeItem(DRAFT_KEY);
 
       if (!readingDates.includes(todayStr)) {
         readingDates.push(todayStr);
-        persistReadingLog();
       }
 
-      persist();
+      await persistAll();
       renderAll();
-      showToast(`🎉 完成第 ${books.length} 頁讀書筆記，今日閱讀也自動打卡囉！`);
-      switchView('listView');
+      showToast(`🎉 已收錄進《${nb.title}》（共 ${nb.pages.length} 頁），今日閱讀也自動打卡！`);
+      openNotebookDetail(nb.id);
     }
   }
 
-  function openDetail(bookId) {
-    const book = books.find(b => b.id === bookId);
-    if (!book) return;
-    currentDetailId = bookId;
-    renderDetailContent(book);
-    switchView('detailView');
+  // ===== 單頁詳情閱讀與管理 =====
+  function openPageDetail(nbId, pageId) {
+    const nb = notebooks.find(n => n.id === nbId);
+    if (!nb) return;
+    const page = (nb.pages || []).find(p => p.id === pageId);
+    if (!page) return;
+
+    currentNotebookId = nbId;
+    currentPageId = pageId;
+    renderPageDetailContent(nb, page);
+    switchView('pageDetailView');
   }
 
-  function renderDetailContent(book) {
+  function renderPageDetailContent(nb, page) {
     const today = getTodayStr();
     const yesterday = getYesterdayStr();
-    const tagsHtml = (book.tags || []).map(t => `<span class="badge">#${escapeHtml(t)}</span>`).join(' ');
+    const pIndex = (nb.pages || []).findIndex(p => p.id === page.id);
+    const pageNum = pIndex !== -1 ? (nb.pages.length - pIndex) : 1;
 
-    const quotesDisplay = book.quotesHtml
-      ? sanitizeHighlightHtml(book.quotesHtml)
-      : escapeHtml(book.quotes || '').replace(/\n/g, '<br>');
+    const quotesDisplay = page.quotesHtml
+      ? sanitizeHighlightHtml(page.quotesHtml)
+      : escapeHtml(page.quotes || '').replace(/\n/g, '<br>');
 
-    const reflectionDisplay = book.reflectionHtml
-      ? sanitizeHighlightHtml(book.reflectionHtml)
-      : escapeHtml(book.reflection || '').replace(/\n/g, '<br>');
+    const reflectionDisplay = page.reflectionHtml
+      ? sanitizeHighlightHtml(page.reflectionHtml)
+      : escapeHtml(page.reflection || '').replace(/\n/g, '<br>');
 
-    const photosHtml = (book.photos && book.photos.length > 0) ? `
+    const photosHtml = (page.photos && page.photos.length > 0) ? `
       <div class="detail-block">
         <div class="detail-label">書頁照片剪貼（點擊可放大）</div>
         <div class="photo-grid">
-          ${book.photos.map(src => `
+          ${page.photos.map(src => `
             <div class="scrapbook-photo">
               <img src="${src}" alt="書頁照片" onclick="openLightbox('${src}')" />
             </div>
@@ -2204,9 +2757,9 @@
       </div>
     ` : '';
 
-    const actionsHtml = (book.actions || []).length === 0
-      ? `<div style="color:var(--sub);font-size:0.88rem;">尚未設定實踐行動</div>`
-      : book.actions.map((act, idx) => {
+    const actionsHtml = (page.actions || []).length === 0
+      ? `<div style="color:var(--sub);font-size:0.88rem;">本頁尚未設定實踐行動</div>`
+      : page.actions.map((act, idx) => {
           const isHabit = act.type === 'habit';
           const checked = isHabit ? (act.lastCheckDate === today) : act.done;
           const displayStreak = (act.lastCheckDate === today || act.lastCheckDate === yesterday) ? (act.streak || 0) : 0;
@@ -2214,7 +2767,7 @@
 
           return `
             <div class="action-item">
-              <input type="checkbox" class="action-check" ${checked ? 'checked' : ''} onchange="toggleAction('${book.id}', ${idx})" />
+              <input type="checkbox" class="action-check" ${checked ? 'checked' : ''} onchange="toggleAction('${nb.id}', '${page.id}', ${idx})" />
               <div class="action-content">
                 <span class="action-text ${checked ? 'done' : ''}">${escapeHtml(act.text)}</span>
                 <div class="action-sub">
@@ -2226,35 +2779,23 @@
           `;
         }).join('');
 
-    document.getElementById('detailContent').innerHTML = `
+    document.getElementById('pageDetailContent').innerHTML = `
       <div class="notebook-date-row">
-        <span class="notebook-date">${book.updatedAt || ''}</span>
-        <button type="button" class="star-btn ${book.starred ? 'active' : ''}" onclick="toggleBookStar(event, '${book.id}')">${book.starred ? '★' : '☆'}</button>
+        <span class="notebook-date">📓 《${escapeHtml(nb.title)}》 · P.${pageNum} · ${page.updatedAt || page.createdAt || ''}</span>
       </div>
 
       <div class="detail-block">
-        <h2 style="margin:0 0 4px 0;font-size:1.25rem;line-height:32px;">${escapeHtml(book.title)}</h2>
-        <div style="font-size:0.84rem;color:var(--sub);margin-bottom:6px;">
-          ${book.author ? `作者：${escapeHtml(book.author)}` : ''}
-        </div>
-        <div>${tagsHtml}</div>
+        <h2 style="margin:0 0 4px 0;font-size:1.2rem;line-height:32px;">${escapeHtml(page.pageTitle || `第 ${pageNum} 頁筆記`)}</h2>
       </div>
 
-      ${book.summary ? `
-        <div class="detail-block">
-          <div class="detail-label">一句話核心總結</div>
-          <div class="detail-text" style="font-weight:600;color:var(--accent);">${escapeHtml(book.summary)}</div>
-        </div>
-      ` : ''}
-
       <div class="detail-block">
-        <div class="detail-label">讀後微行動實踐</div>
+        <div class="detail-label">本頁讀後微行動</div>
         <div>${actionsHtml}</div>
       </div>
 
       ${stripHtmlToText(quotesDisplay) ? `
         <div class="detail-block">
-          <div class="detail-label">金句與畫線重點</div>
+          <div class="detail-label">金句與重點摘錄</div>
           <div class="detail-text">${quotesDisplay}</div>
         </div>
       ` : ''}
@@ -2268,68 +2809,98 @@
         </div>
       ` : ''}
 
-      ${book.reviewNote ? `
+      ${page.reviewNote ? `
         <div class="detail-block">
           <div class="detail-label">實踐後記</div>
-          <div class="detail-text">${escapeHtml(book.reviewNote)}</div>
+          <div class="detail-text">${escapeHtml(page.reviewNote)}</div>
         </div>
       ` : ''}
     `;
   }
 
-  function editCurrentBook() {
-    const book = books.find(b => b.id === currentDetailId);
-    if (book) openEditor(book);
+  function editCurrentPage() {
+    if (!currentNotebookId || !currentPageId) return;
+    openPageEditor(currentNotebookId, currentPageId, false);
   }
 
-  function deleteCurrentBook() {
-    if (!currentDetailId) return;
-    const idx = books.findIndex(b => b.id === currentDetailId);
-    if (idx === -1) return;
+  async function deleteCurrentPage() {
+    if (!currentNotebookId || !currentPageId) return;
+    const nb = notebooks.find(n => n.id === currentNotebookId);
+    if (!nb) return;
+    const pIdx = (nb.pages || []).findIndex(p => p.id === currentPageId);
+    if (pIdx === -1) return;
 
-    const removedBook = books.splice(idx, 1)[0];
-    removedBook.deletedAt = getTodayStr();
-    trashedBooks.unshift(removedBook);
+    const removedPage = nb.pages.splice(pIdx, 1)[0];
+    trashItems.unshift({
+      type: 'page',
+      deletedAt: getTodayStr(),
+      page: removedPage,
+      parentNotebookId: nb.id,
+      parentNotebookTitle: nb.title
+    });
 
-    persist();
-    persistTrash();
-    currentDetailId = null;
+    await persistAll();
+    currentPageId = null;
     renderAll();
-    switchView('listView');
+    openNotebookDetail(nb.id);
 
-    showToast(`已將《${removedBook.title}》移至回收桶`, () => {
-      restoreFromTrash(removedBook.id);
+    showToast(`已將「${removedPage.pageTitle || '該頁筆記'}」移至回收桶`, () => {
+      restoreTrashItem(0);
     });
   }
 
-  function restoreFromTrash(bookId) {
-    const tIdx = trashedBooks.findIndex(b => b.id === bookId);
-    if (tIdx === -1) return;
-    const restored = trashedBooks.splice(tIdx, 1)[0];
-    delete restored.deletedAt;
-    books.unshift(restored);
-    persist();
-    persistTrash();
+  // ===== 回收桶管理（還原筆記本或單頁） =====
+  async function restoreTrashItem(idx) {
+    const item = trashItems[idx];
+    if (!item) return;
+    trashItems.splice(idx, 1);
+
+    if (item.type === 'notebook' && item.notebook) {
+      notebooks.unshift(item.notebook);
+      showToast(`已救回整本《${item.notebook.title}》！`);
+    } else if (item.type === 'page' && item.page) {
+      let targetNb = notebooks.find(n => n.id === item.parentNotebookId);
+      if (!targetNb) {
+        targetNb = {
+          id: item.parentNotebookId || ('nb_' + Date.now()),
+          title: item.parentNotebookTitle || '已還原的筆記本',
+          author: '',
+          tags: [],
+          summary: '',
+          starred: false,
+          updatedAt: getTodayStr(),
+          pages: []
+        };
+        notebooks.unshift(targetNb);
+      }
+      targetNb.pages.unshift(item.page);
+      showToast(`已將該頁放回《${targetNb.title}》！`);
+    }
+
+    await persistAll();
     renderAll();
     if (document.getElementById('trashModal').classList.contains('open')) {
       renderTrashList();
     }
-    showToast(`已成功救回《${restored.title}》！`);
+    if (currentNotebookId && document.getElementById('notebookDetailView').classList.contains('active')) {
+      const nb = notebooks.find(n => n.id === currentNotebookId);
+      if (nb) renderNotebookDetail(nb);
+    }
   }
 
-  function permanentDeleteFromTrash(bookId) {
+  async function permanentDeleteTrashItem(idx) {
     if (!confirm('永久刪除後將無法再還原，確定嗎？')) return;
-    trashedBooks = trashedBooks.filter(b => b.id !== bookId);
-    persistTrash();
+    trashItems.splice(idx, 1);
+    await persistAll();
     updateTrashBadge();
     renderTrashList();
-    showToast('已永久刪除該頁');
+    showToast('已永久刪除');
   }
 
-  function emptyTrash() {
+  async function emptyTrash() {
     if (!confirm('確定要清空回收桶嗎？清空後將無法還原。')) return;
-    trashedBooks = [];
-    persistTrash();
+    trashItems = [];
+    await persistAll();
     updateTrashBadge();
     renderTrashList();
     showToast('已清空回收桶');
@@ -2348,42 +2919,49 @@
     const container = document.getElementById('trashListContainer');
     const footer = document.getElementById('trashFooterActions');
 
-    if (trashedBooks.length === 0) {
-      container.innerHTML = `<div class="empty-state" style="padding:20px 8px;">回收桶目前是空的，沒有已刪除的書頁。</div>`;
+    if (trashItems.length === 0) {
+      container.innerHTML = `<div class="empty-state" style="padding:20px 8px;">回收桶目前是空的。</div>`;
       footer.innerHTML = '';
       return;
     }
 
-    container.innerHTML = trashedBooks.map(b => `
-      <div class="trash-item">
-        <div style="flex:1;min-width:0;">
-          <div style="font-weight:700;font-size:0.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">《${escapeHtml(b.title)}》</div>
-          <div style="font-size:0.76rem;color:var(--sub);">刪除於 ${b.deletedAt || ''}</div>
+    container.innerHTML = trashItems.map((item, idx) => {
+      const label = item.type === 'notebook'
+        ? `📓 整本《${item.notebook.title}》`
+        : `📄 《${item.parentNotebookTitle}》- ${item.page.pageTitle || '筆記頁'}`;
+      return `
+        <div class="trash-item">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(label)}</div>
+            <div style="font-size:0.75rem;color:var(--sub);">刪除於 ${item.deletedAt || ''}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button type="button" class="btn-complete" style="padding:5px 10px;font-size:0.78rem;" onclick="restoreTrashItem(${idx})">♻️ 還原</button>
+            <button type="button" class="btn-danger" style="padding:5px 9px;font-size:0.78rem;" onclick="permanentDeleteTrashItem(${idx})">刪除</button>
+          </div>
         </div>
-        <div style="display:flex;gap:6px;flex-shrink:0;">
-          <button type="button" class="btn-complete" style="padding:5px 10px;font-size:0.78rem;" onclick="restoreFromTrash('${b.id}')">♻️ 還原</button>
-          <button type="button" class="btn-danger" style="padding:5px 9px;font-size:0.78rem;" onclick="permanentDeleteFromTrash('${b.id}')">永久刪除</button>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
 
     footer.innerHTML = `<button type="button" class="btn-danger" onclick="emptyTrash()">清空回收桶</button>`;
   }
 
-  function buildSharePlainText(book) {
-    const lines = [`📖 《${book.title}》${book.author ? ' — ' + book.author : ''}`];
-    if (book.summary) lines.push(`\n💡 核心總結：\n${book.summary}`);
-    const qText = stripHtmlToText(book.quotesHtml || book.quotes);
+  // ===== 分享單頁讀書心得（文青圖卡 + 純文字） =====
+  function buildSharePlainText(nb, page) {
+    const lines = [`📖 《${nb.title}》${nb.author ? ' — ' + nb.author : ''}`];
+    if (page.pageTitle) lines.push(`📑 ${page.pageTitle}`);
+    if (nb.summary) lines.push(`\n💡 全書核心：\n${nb.summary}`);
+    const qText = stripHtmlToText(page.quotesHtml || page.quotes);
     if (qText) lines.push(`\n✍️ 金句摘錄：\n${qText}`);
-    const rText = stripHtmlToText(book.reflectionHtml || book.reflection);
+    const rText = stripHtmlToText(page.reflectionHtml || page.reflection);
     if (rText) lines.push(`\n💭 讀後反思：\n${rText}`);
-    if (book.actions && book.actions.length > 0) {
+    if (page.actions && page.actions.length > 0) {
       lines.push(`\n✅ 我的讀後實踐行動：`);
-      book.actions.forEach(a => {
+      page.actions.forEach(a => {
         lines.push(`${a.done ? '☑' : '☐'} ${a.text}`);
       });
     }
-    if (book.reviewNote) lines.push(`\n🔄 實踐後記：\n${book.reviewNote}`);
+    if (page.reviewNote) lines.push(`\n🔄 實踐後記：\n${page.reviewNote}`);
     lines.push(`\n—— 記錄於「讀行筆記」`);
     return lines.join('\n');
   }
@@ -2411,7 +2989,7 @@
     return lines;
   }
 
-  function generateShareCardImage(book) {
+  function generateShareCardImage(nb, page) {
     const width = 900;
     const padX = 72;
     const contentWidth = width - padX * 2 - 20;
@@ -2419,38 +2997,37 @@
     const tempCanvas = document.createElement('canvas');
     const tctx = tempCanvas.getContext('2d');
 
-    tctx.font = 'bold 42px "Noto Sans TC", sans-serif';
-    const titleLines = wrapCanvasText(tctx, `《${book.title}》`, contentWidth);
+    tctx.font = 'bold 40px "Noto Sans TC", sans-serif';
+    const titleLines = wrapCanvasText(tctx, `《${nb.title}》`, contentWidth);
 
-    tctx.font = '28px "Noto Sans TC", sans-serif';
-    const summaryLines = book.summary ? wrapCanvasText(tctx, book.summary, contentWidth - 36) : [];
+    tctx.font = '26px "Noto Sans TC", sans-serif';
+    const subChapter = page.pageTitle ? `${page.pageTitle}${nb.author ? ' · ' + nb.author : ''}` : (nb.author ? `作者：${nb.author}` : '');
 
     const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = (book.quotesHtml || '') + '\n' + (book.reflectionHtml || '');
+    tempDiv.innerHTML = (page.quotesHtml || '') + '\n' + (page.reflectionHtml || '');
     const marks = Array.from(tempDiv.querySelectorAll('mark, u, strong')).map(m => m.textContent.trim()).filter(Boolean);
     const quoteRaw = marks.length > 0
       ? marks.join(' / ')
-      : (stripHtmlToText(book.quotesHtml || book.quotes) || stripHtmlToText(book.reflectionHtml || book.reflection));
+      : (stripHtmlToText(page.quotesHtml || page.quotes) || stripHtmlToText(page.reflectionHtml || page.reflection));
     const trimmedQuote = quoteRaw.length > 180 ? quoteRaw.slice(0, 180) + '…' : quoteRaw;
 
     tctx.font = '26px "Noto Sans TC", sans-serif';
     const quoteLines = trimmedQuote ? wrapCanvasText(tctx, `「${trimmedQuote}」`, contentWidth) : [];
 
-    const reflRaw = stripHtmlToText(book.reflectionHtml || book.reflection);
+    const reflRaw = stripHtmlToText(page.reflectionHtml || page.reflection);
     const showRefl = reflRaw && reflRaw !== quoteRaw;
     const trimmedRefl = showRefl ? (reflRaw.length > 140 ? reflRaw.slice(0, 140) + '…' : reflRaw) : '';
     const reflLines = trimmedRefl ? wrapCanvasText(tctx, trimmedRefl, contentWidth) : [];
 
-    const actionLines = (book.actions || []).slice(0, 3).map(a => `${a.done ? '☑' : '☐'} ${a.text}`);
+    const actionLines = (page.actions || []).slice(0, 3).map(a => `${a.done ? '☑' : '☐'} ${a.text}`);
 
     let totalHeight = 160;
-    totalHeight += titleLines.length * 54 + (book.author ? 42 : 16);
-    if (summaryLines.length > 0) totalHeight += summaryLines.length * 40 + 68;
+    totalHeight += titleLines.length * 52 + (subChapter ? 42 : 16);
     if (quoteLines.length > 0) totalHeight += quoteLines.length * 38 + 64;
     if (reflLines.length > 0) totalHeight += reflLines.length * 38 + 64;
     if (actionLines.length > 0) totalHeight += actionLines.length * 38 + 70;
     totalHeight += 110;
-    totalHeight = Math.max(totalHeight, 620);
+    totalHeight = Math.max(totalHeight, 580);
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -2485,39 +3062,23 @@
 
     ctx.fillStyle = '#7C7870';
     ctx.font = '600 22px "Noto Sans TC", sans-serif';
-    ctx.fillText(`讀行筆記 · ${book.updatedAt || getTodayStr()}`, textX, curY);
-    curY += 54;
+    ctx.fillText(`讀行筆記 · ${page.updatedAt || getTodayStr()}`, textX, curY);
+    curY += 52;
 
     ctx.fillStyle = '#2E2D2A';
-    ctx.font = 'bold 42px "Noto Sans TC", sans-serif';
+    ctx.font = 'bold 40px "Noto Sans TC", sans-serif';
     titleLines.forEach(line => {
       ctx.fillText(line, textX, curY);
-      curY += 54;
+      curY += 52;
     });
 
-    if (book.author) {
-      ctx.fillStyle = '#7C7870';
-      ctx.font = '25px "Noto Sans TC", sans-serif';
-      ctx.fillText(`作者：${book.author}`, textX, curY);
-      curY += 42;
+    if (subChapter) {
+      ctx.fillStyle = '#3D5A45';
+      ctx.font = '600 25px "Noto Sans TC", sans-serif';
+      ctx.fillText(subChapter, textX, curY);
+      curY += 44;
     } else {
       curY += 12;
-    }
-
-    if (summaryLines.length > 0) {
-      const boxH = summaryLines.length * 40 + 34;
-      ctx.fillStyle = '#EBF0EC';
-      ctx.fillRect(textX, curY - 12, contentWidth, boxH);
-      ctx.fillStyle = '#3D5A45';
-      ctx.fillRect(textX, curY - 12, 8, boxH);
-
-      ctx.font = 'bold 27px "Noto Sans TC", sans-serif';
-      let sy = curY + 24;
-      summaryLines.forEach(line => {
-        ctx.fillText(line, textX + 24, sy);
-        sy += 40;
-      });
-      curY += boxH + 34;
     }
 
     if (quoteLines.length > 0) {
@@ -2572,10 +3133,16 @@
     return canvas.toDataURL('image/png');
   }
 
+  function getCurrentNbAndPage() {
+    const nb = notebooks.find(n => n.id === currentNotebookId);
+    const page = nb ? (nb.pages || []).find(p => p.id === currentPageId) : null;
+    return { nb, page };
+  }
+
   function openShareModal() {
-    const book = books.find(b => b.id === currentDetailId);
-    if (!book) return;
-    currentShareDataUrl = generateShareCardImage(book);
+    const { nb, page } = getCurrentNbAndPage();
+    if (!nb || !page) return;
+    currentShareDataUrl = generateShareCardImage(nb, page);
     document.getElementById('shareCardImg').src = currentShareDataUrl;
     document.getElementById('shareModal').classList.add('open');
   }
@@ -2585,18 +3152,18 @@
   }
 
   async function shareCardImage() {
-    const book = books.find(b => b.id === currentDetailId);
-    if (!book || !currentShareDataUrl) return;
+    const { nb, page } = getCurrentNbAndPage();
+    if (!nb || !page || !currentShareDataUrl) return;
 
     try {
       const res = await fetch(currentShareDataUrl);
       const blob = await res.blob();
-      const file = new File([blob], `讀書心得_${book.title}.png`, { type: 'image/png' });
+      const file = new File([blob], `讀書心得_${nb.title}.png`, { type: 'image/png' });
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
-          title: `《${book.title}》讀書心得`,
-          text: `分享我剛讀完《${book.title}》的心得與實踐行動 📖`,
+          title: `《${nb.title}》讀書心得`,
+          text: `分享我讀《${nb.title}》的筆記與實踐行動 📖`,
           files: [file]
         });
         return;
@@ -2604,29 +3171,28 @@
     } catch (e) {
       if (e && e.name === 'AbortError') return;
     }
-
     downloadShareCard();
   }
 
   function downloadShareCard() {
-    const book = books.find(b => b.id === currentDetailId);
-    if (!book || !currentShareDataUrl) return;
+    const { nb } = getCurrentNbAndPage();
+    if (!nb || !currentShareDataUrl) return;
     const a = document.createElement('a');
     a.href = currentShareDataUrl;
-    a.download = `讀書心得_${book.title}.png`;
+    a.download = `讀書心得_${nb.title}.png`;
     a.click();
-    showToast('已儲存讀書心得分享圖卡，可直接傳給朋友！');
+    showToast('已儲存讀書心得分享圖卡！');
   }
 
   async function sharePlainText() {
-    const book = books.find(b => b.id === currentDetailId);
-    if (!book) return;
-    const text = buildSharePlainText(book);
+    const { nb, page } = getCurrentNbAndPage();
+    if (!nb || !page) return;
+    const text = buildSharePlainText(nb, page);
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `《${book.title}》讀書心得`,
+          title: `《${nb.title}》讀書心得`,
           text
         });
         return;
@@ -2634,16 +3200,16 @@
         if (e && e.name === 'AbortError') return;
       }
     }
-    copyBookSummary();
+    copyPageSummary();
   }
 
-  function copyBookSummary() {
-    const book = books.find(b => b.id === currentDetailId);
-    if (!book) return;
-    const text = buildSharePlainText(book);
+  function copyPageSummary() {
+    const { nb, page } = getCurrentNbAndPage();
+    if (!nb || !page) return;
+    const text = buildSharePlainText(nb, page);
 
     navigator.clipboard.writeText(text).then(() => {
-      showToast('已複製整份讀書心得，可直接貼給朋友！');
+      showToast('已複製這頁讀書心得！');
     }).catch(() => {
       showToast('複製失敗，請手動選取複製');
     });
@@ -2651,46 +3217,52 @@
 
   function exportJSON() {
     const payload = {
-      books,
-      trashedBooks,
+      version: 2,
+      notebooks,
+      trashItems,
       readingDates
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `讀行筆記備份_${getTodayStr()}.json`;
+    a.download = `讀行筆記本完整備份_${getTodayStr()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('已匯出完整備份檔（含讀書筆記與閱讀打卡紀錄）');
+    showToast('已匯出完整備份檔（包含所有筆記本與內頁）');
   }
 
   function importJSON(event) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = async function(e) {
       try {
         const parsed = JSON.parse(e.target.result);
-        const importedBooks = Array.isArray(parsed) ? parsed : (parsed.books || []);
-        const importedTrash = Array.isArray(parsed.trashedBooks) ? parsed.trashedBooks : [];
-        const importedDates = Array.isArray(parsed.readingDates) ? parsed.readingDates : [];
+        let importedNbs = [];
+        let importedDates = [];
 
-        if (!Array.isArray(importedBooks)) throw new Error('格式不符');
-        if (confirm(`讀取到 ${importedBooks.length} 頁書籍資料，確定要覆蓋目前的資料嗎？（按取消則改為合併匯入）`)) {
-          books = importedBooks;
-          trashedBooks = importedTrash;
+        if (Array.isArray(parsed.notebooks)) {
+          importedNbs = parsed.notebooks;
+          importedDates = Array.isArray(parsed.readingDates) ? parsed.readingDates : [];
+        } else {
+          // 相容舊版單頁格式備份
+          const legacyArr = Array.isArray(parsed) ? parsed : (parsed.books || []);
+          importedNbs = migrateLegacyBooksToNotebooks(legacyArr);
+          importedDates = Array.isArray(parsed.readingDates) ? parsed.readingDates : [];
+        }
+
+        if (confirm(`讀取到 ${importedNbs.length} 本筆記本，確定要覆蓋目前的資料嗎？（按取消則改為合併匯入）`)) {
+          notebooks = importedNbs;
           if (importedDates.length > 0) readingDates = importedDates;
         } else {
-          const existingIds = new Set(books.map(b => b.id));
-          importedBooks.forEach(item => {
-            if (!existingIds.has(item.id)) books.push(item);
+          const existingIds = new Set(notebooks.map(n => n.id));
+          importedNbs.forEach(item => {
+            if (!existingIds.has(item.id)) notebooks.push(item);
           });
           readingDates = Array.from(new Set([...readingDates, ...importedDates]));
         }
-        persist();
-        persistTrash();
-        persistReadingLog();
+        await persistAll();
         renderAll();
         showToast('資料匯入成功');
       } catch (err) {
